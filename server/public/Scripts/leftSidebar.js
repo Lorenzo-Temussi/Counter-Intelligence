@@ -12,6 +12,8 @@ function selectWorkspace() {
     });
     this.classList.add("selected");
     this.classList.remove("background");
+
+    renderWorkspace();
 }   
 
 function createWorkspace(name) {
@@ -42,3 +44,4 @@ function getWsId() {
     const selectedWorkspace = Array.from(document.querySelectorAll(".workspace-element.selected"))[0];
     return selectedWorkspace ? selectedWorkspace.id : null;
 }
+

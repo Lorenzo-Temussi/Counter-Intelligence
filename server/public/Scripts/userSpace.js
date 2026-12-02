@@ -1,3 +1,5 @@
+let userPageData;
+
 window.addEventListener("load", async function() {
 
     
@@ -48,9 +50,11 @@ async function updateUserPage() {
     }
     
     const fetchedJSON = await dbQueryCurrentPage.json();
+    userPageData = fetchedJSON;
     console.log("UUP procced and produced a json: \n", fetchedJSON);
     renderUserPage(fetchedJSON);
 }
+
 
 function renderUserPage(fetchedJSON) {
     
@@ -62,23 +66,30 @@ function renderUserPage(fetchedJSON) {
     
 
     const newWorkspaces = Array.from(fetchedJSON.workspaces);
-    const newWindows = Array.from(fetchedJSON.windows);
-    const newElements = Array.from(fetchedJSON.elements);
-
-    
     newWorkspaces.forEach(el => {
         const temp = createWorkspace(el.title);
         temp.id = el.id;
     });
-    Array.from(document.getElementsByClassName("workspace-element"))[0].selectWorkspace();
 
-    const workspaceID = getWsId();
-    console.log(workspaceID);
+    const firstWorkspace = document.querySelector(".workspace-element");
+    if (firstWorkspace) {
+        firstWorkspace.click();
+    }
+}
 
-    newWindows.forEach(wd => {
-        if (wd.workspaceId == workspaceID) {
-            let temp = createWindow(wd.title);
-            temp.id = wd.id;
-        }
-    });
+function renderWorkspace() {
+    const workspaceId = getWsId();
+    document.querySelectorAll("#content > .window")
+        .forEach(window => window.remove());
+
+    if (!workspaceId || !userPageData) {
+        return;
+    }
+
+    userPageData.windows
+        .filter(window => String(window.workspaceId) === workspaceId)
+        .forEach(window => {
+            const element = addWindow(window.title);
+            element.id = window.id;
+        });
 }

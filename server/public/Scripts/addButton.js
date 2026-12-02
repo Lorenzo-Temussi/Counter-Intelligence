@@ -111,7 +111,6 @@ const addElement = (() => {
 function addWindow(windowName) {
     
     const newWindowInner = `
-        <div class="window">
             <div class="window-name">${windowName}</div>
             <div class="window-content">
                 <div class="window-elements">
@@ -119,12 +118,13 @@ function addWindow(windowName) {
                 <div class="add-elem">
                     <button class="add-button">+</button>
                 </div>
-            </div>
-        </div>`;
+            </div>`;
 
     const newWindow = document.createElement("div");
+    newWindow.classList.add("window");
     newWindow.innerHTML = newWindowInner;
-    document.getElementById("content").insertBefore(newWindow, this.parentElement);
+    const addWindowDiv = Array.from(document.getElementsByClassName("add-window"))[0];
+    document.getElementById("content").insertBefore(newWindow, addWindowDiv);
     newWindow.getElementsByClassName("add-button")[0]
         .addEventListener("click", addElement);
 
