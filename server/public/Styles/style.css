@@ -275,7 +275,7 @@ i {
 }
 
 
-.container {
+.window, .add-window {
   width: 25em;
   border: 3px solid var(--colorB);
   display: flex;

@@ -53,10 +53,30 @@ async function updateUserPage() {
 }
 
 function renderUserPage(fetchedJSON) {
+    
     // JSON can be parsed with .titles
-    const oldStuff = Array.from(document.getElementsByClassName("workspace-element"));
-    oldStuff.forEach(el => el.remove());
+    const oldWorkspaces = Array.from(document.getElementsByClassName("workspace-element"));
+    oldWorkspaces.forEach(el => el.remove());
+    const oldWindows = Array.from(document.getElementsByClassName("window"));
+    oldWindows.forEach(el => el.remove());
+    
 
-    const newStuff = Array.from(fetchedJSON.workspaces);
-    newStuff.forEach(el => createWorkspace(el));
+    const newWorkspaces = Array.from(fetchedJSON.workspaces);
+    const newWindows = Array.from(fetchedJSON.windows);
+    const newElements = Array.from(fetchedJSON.elements);
+
+    
+    newWorkspaces.forEach(el => {
+        const temp = createWorkspace(el.title);
+        temp.id = el.id;
+    });
+
+    const workspaceID = getWsId();
+    
+    newWindows.forEach(wd => {
+        if (wd.workspaceId == workspaceID) {
+            let temp = createWindow(wd.title);
+            temp.id = wd.id;
+        }
+    });
 }

@@ -74,14 +74,29 @@ app.get("/get-new-browse/", async (req, res) => {
 
 app.get("/get-user-space/", async (req, res) => {
     
+    // Check user_in_DB.true, if false or no workshops -> return error page.
+
     const username = req.query.username;
     console.log(username);
 
+    // Validate user_token: if yes -> show_all, if not -> show_public
+
+
+    /*
+            JOIN ci_windows AS wd 
+            ON wd.workspace_id = ws.id
+    */
+
     try {
         const [rows] = await pool.execute(
-            `SELECT ws.title
+            `SELECT us.id AS us_id, ws.title AS ws_title, ws.id AS ws_id, wd.title AS wd_title, wd.id AS wd_id, el.link AS el_link, el.id AS el_id
             FROM ci_workspaces AS ws
             JOIN ci_users AS us
+            ON us.id = ws.user_id
+            LEFT JOIN ci_windows AS wd 
+            ON wd.workspace_id = ws.id
+            LEFT JOIN ci_elements AS el
+            ON el.window_id = wd.id
             WHERE us.user_slug = ? AND
             us.id = ws.user_id
             ORDER BY ws.id ASC
@@ -89,9 +104,40 @@ app.get("/get-user-space/", async (req, res) => {
             [username.toLowerCase()]
         );
 
-        res.json({
-            workspaces: rows.map(row => row.title)
-        });
+        const uniqueById = items =>
+    [...new Map(items.map(item => [item.id, item])).values()];
+
+    const workspaces = uniqueById(
+        rows
+            .filter(row => row.ws_id != null)
+            .map(row => ({
+                title: row.ws_title,
+                id: row.ws_id,
+                userId: row.us_id
+            }))
+    );
+
+    const windows = uniqueById(
+        rows
+            .filter(row => row.wd_id != null)
+            .map(row => ({
+                title: row.wd_title,
+                id: row.wd_id,
+                workspaceId: row.ws_id
+            }))
+    );
+
+    const elements = uniqueById(
+        rows
+            .filter(row => row.el_id != null)
+            .map(row => ({
+                link: row.el_link,
+                id: row.el_id,
+                windowId: row.wd_id
+            }))
+    );
+
+    res.json({ workspaces, windows, elements });
 
     } catch (err) {
         console.error("Error in query execution:", err);

@@ -35,3 +35,8 @@ function createWorkspace(name) {
     deleteButton.addEventListener("click", deleteElement);
     newWorkspace.appendChild(deleteButton);
 }
+
+function getWsId() {
+    const selectedWorkspace = Array.from(document.getElementsByClassName("workspace-element selected"))[0];
+    return selectedWorkspace ? selectedWorkspace.id : null;
+}
