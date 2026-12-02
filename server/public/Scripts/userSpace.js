@@ -70,9 +70,11 @@ function renderUserPage(fetchedJSON) {
         const temp = createWorkspace(el.title);
         temp.id = el.id;
     });
+    Array.from(document.getElementsByClassName("workspace-element"))[0].selectWorkspace();
 
     const workspaceID = getWsId();
-    
+    console.log(workspaceID);
+
     newWindows.forEach(wd => {
         if (wd.workspaceId == workspaceID) {
             let temp = createWindow(wd.title);
