@@ -72,6 +72,33 @@ app.get("/get-new-browse/", async (req, res) => {
     }
 });
 
+app.get("/get-user-space/", async (req, res) => {
+    
+    const username = req.query.username;
+    console.log(username);
+
+    try {
+        const [rows] = await pool.execute(
+            `SELECT ws.title
+            FROM ci_workspaces AS ws
+            JOIN ci_users AS us
+            WHERE us.user_slug = ? AND
+            us.id = ws.user_id
+            ORDER BY ws.id ASC
+            `,
+            [username.toLowerCase()]
+        );
+
+        res.json({
+            workspaces: rows.map(row => row.title)
+        });
+
+    } catch (err) {
+        console.error("Error in query execution:", err);
+        res.status(500).json({ success: false, message: "Database query failed" });
+    }
+});
+
 app.use((req, res) => {
     res.status(404).sendFile(__dirname + '/public/htmls/404.html');
 });

@@ -109,10 +109,11 @@ const addElement = (() => {
 })();
 
 function addWindow() {
+    const windowName = "New Window";
     
     const newWindowInner = `
         <div class="container">
-            <div class="window-name">New Window</div>
+            <div class="window-name">${windowName}</div>
             <div class="window-content">
                 <div class="window-elements">
                 </div>
@@ -127,6 +128,14 @@ function addWindow() {
     document.getElementById("content").insertBefore(newWindow, this.parentElement);
     newWindow.getElementsByClassName("add-button")[0]
         .addEventListener("click", addElement);
+
+    const params = new URLSearchParams({
+        windowName: windowName
+    });
+
+    app.post(`/add-window/?${params}`, { windowName: "New Window" });
+    
+
 
 
     const deleteButton = document.createElement("button");

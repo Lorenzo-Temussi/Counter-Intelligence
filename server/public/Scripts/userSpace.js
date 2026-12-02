@@ -1,5 +1,6 @@
-window.addEventListener("load", function() {
-    initJSONManager();
+window.addEventListener("load", async function() {
+
+    
 
     const addElemBtn = Array.from(this.document.getElementsByClassName("add-button"));
     addElemBtn.forEach(btn => btn.addEventListener("click", addElement));
@@ -18,6 +19,11 @@ window.addEventListener("load", function() {
 
     const addWorkspace = Array.from(document.getElementsByClassName("add-workspace"))[0].getElementsByTagName("button")[0];
     addWorkspace.addEventListener("click", createWorkspace);
+
+    // Update the user space
+
+    updateUserPage();
+
 })
 
 function toggleSidebar() {
@@ -26,4 +32,31 @@ function toggleSidebar() {
 
     const content = document.getElementById("content");
     content.style.width = sidebar.classList.contains("hidden") ? "80%" : "70%";
+}
+
+async function updateUserPage() {
+
+    const username = "demo_noah";
+
+    const params = new URLSearchParams ({
+        username: username
+    });
+    const dbQueryCurrentPage = await fetch(`/get-user-space/?${params}`);
+
+    if (!dbQueryCurrentPage.ok) {
+        throw new Error("Whoops query went crazy there ahahah...");
+    }
+    
+    const fetchedJSON = await dbQueryCurrentPage.json();
+    console.log("UUP procced and produced a json: \n", fetchedJSON);
+    renderUserPage(fetchedJSON);
+}
+
+function renderUserPage(fetchedJSON) {
+    // JSON can be parsed with .titles
+    const oldStuff = Array.from(document.getElementsByClassName("workspace-element"));
+    oldStuff.forEach(el => el.remove());
+
+    const newStuff = Array.from(fetchedJSON.workspaces);
+    newStuff.forEach(el => createWorkspace(el));
 }

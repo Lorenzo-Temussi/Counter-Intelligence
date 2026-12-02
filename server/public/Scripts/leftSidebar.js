@@ -14,11 +14,11 @@ function selectWorkspace() {
     this.classList.remove("background");
 }   
 
-function createWorkspace() {
+function createWorkspace(name) {
     console.log("PING!! createWS chiamata!");
     const newWorkspaceInner = `
                     <img src="Pictures/liz-holmes.jpg" class="account-image">
-                    <p class=>E. Holmes</p>
+                    <p>${name || E. Holmes}</p>
                     `;
     const newWorkspace = document.createElement("div");                
     const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];
