@@ -91,5 +91,11 @@ function renderWorkspace() {
         .forEach(window => {
             const element = addWindow(window.title);
             element.id = `window-${window.id}`;
+
+            userPageData.elements
+            .filter(el => String(el.windowId) === String(window.id))
+            .forEach(el => {
+                const newElement = addNewElement(window.id, el.link, null, null);
+            });
         });
 }

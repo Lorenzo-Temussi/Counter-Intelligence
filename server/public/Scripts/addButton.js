@@ -110,9 +110,15 @@ const addElement = (() => {
 
 function addNewElement(windowId, link, name, imageUrl) {
 
+    // img primer
+
+    const faviconUrl = new URL("https://www.google.com/s2/favicons");
+            faviconUrl.searchParams.set("domain_url", link);
+            faviconUrl.searchParams.set("sz", "64");
+
     // La Monster mi consente di create funzioni senza testarle. Sono le 23 e mi fanno male i pettorali e un trapezio.
     const newElementInner = `
-                <img class="elem-icon" src="${imageUrl || "https://google.com"}">   
+                <img class="elem-icon" src="${imageUrl || faviconUrl.href}">   
                 <a class="elem-link" href="${link}" target="_blank">${name || link}</a>
                 <button class="delete-button">x</button>
             `;
