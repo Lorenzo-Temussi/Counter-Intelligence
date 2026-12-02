@@ -108,6 +108,26 @@ const addElement = (() => {
     };
 })();
 
+function addNewElement(windowId, link, name, imageUrl) {
+
+    // La Monster mi consente di create funzioni senza testarle. Sono le 23 e mi fanno male i pettorali e un trapezio.
+    const newElementInner = `
+                <img class="elem-icon" src="${imageUrl || "https://google.com"}">   
+                <a class="elem-link" href="${link}" target="_blank">${name || link}</a>
+                <button class="delete-button">x</button>
+            `;
+    const newElement = document.createElement("div");
+    newElement.classList.add("window-element");
+    newElement.innerHTML = newElementInner;
+    const destination = document.getElementById(`window-${windowId}`)?.querySelector(".window-elements");
+    if (!destination) throw new Error(`Window ${windowId} has no element container`);
+
+    destination.append(newElement);
+    newElement.querySelector(".delete-button").addEventListener("click", deleteElement);
+
+    return newElement;
+}
+
 function addWindow(windowName) {
     
     const newWindowInner = `

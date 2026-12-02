@@ -90,6 +90,6 @@ function renderWorkspace() {
         .filter(window => String(window.workspaceId) === workspaceId)
         .forEach(window => {
             const element = addWindow(window.title);
-            element.id = window.id;
+            element.id = `window-${window.id}`;
         });
 }
