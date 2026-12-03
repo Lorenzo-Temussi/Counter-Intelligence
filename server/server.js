@@ -151,18 +151,42 @@ app.post("/placeholder/add-window/", (req, res) => {
     const {windowName, workspaceId, username} = req.body;
     console.log("Received POST request with data:", { windowName, workspaceId, username });
     res.json({received: { windowName, workspaceId, username}});   
+
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    // Return detailed analysis
 });
 
 app.post("/placeholder/add-element/", (req, res) => {
     const {elementLink, windowId, username} = req.body;
     console.log("Received POST request with data:", {elementLink, windowId, username});
-    res.json({received: {elementLink, windowId, username}});   
+    res.json({received: {elementLink, windowId, username}});  
+    
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    // Return detailed analysis
 });
 
 app.post("/placeholder/add-workspace/", (req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received POST request with data:", {workspaceName, username});
-    res.json({received: {workspaceName, username}});   
+    res.json({received: {workspaceName, username}});
+    
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    // Return detailed analysis
 });
 
 app.use((req, res) => {
