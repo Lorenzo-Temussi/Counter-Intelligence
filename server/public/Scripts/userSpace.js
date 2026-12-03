@@ -10,7 +10,7 @@ window.addEventListener("load", async function() {
     delElemBtn.forEach(btn => btn.addEventListener("click", deleteElement));
 
     const addWindBtn = Array.from(this.document.getElementsByClassName("add-window-button"));
-    addWindBtn.forEach(btn => btn.addEventListener("click", addWindow));
+    addWindBtn.forEach(btn => btn.addEventListener("click", postNewWindow));
     
     const sidebar = this.document.getElementById("sidebar");
     sidebar.addEventListener("mouseover", toggleLeftSidebar);

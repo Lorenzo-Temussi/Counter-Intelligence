@@ -164,3 +164,24 @@ function addWindow(windowName) {
 
     return newWindow;
 }
+
+async function postNewWindow(windowName) {
+    
+    const response = await fetch("/placeholder/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            windowName,
+            content: "placeholder"
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Window POST method failed.");
+    }
+
+    const result = await response.json();
+    console.log("I'm sending a window object: \n", result);
+
+    return addWindow(windowName);
+}

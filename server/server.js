@@ -19,6 +19,7 @@ const pool = mysql.createPool({
 
 // This line tells Express to serve static files from a folder named 'public'
 app.use(express.static('public'));
+app.use(express.json());
 
 app.get('/', (req, res) => {
     res.sendFile(__dirname + '/public/index.html');
@@ -143,6 +144,12 @@ app.get("/get-user-space/", async (req, res) => {
         console.error("Error in query execution:", err);
         res.status(500).json({ success: false, message: "Database query failed" });
     }
+});
+
+
+app.post("/placeholder/", (req, res) => {
+    const {windowName, content} = req.body;
+    res.json({received: { windowName, content}});   
 });
 
 app.use((req, res) => {
