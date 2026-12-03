@@ -134,6 +134,7 @@ function addNewElement(windowId, link, name, imageUrl) {
     return newElement;
 }
 
+
 function addWindow(windowName) {
     
     const newWindowInner = `
@@ -167,12 +168,19 @@ function addWindow(windowName) {
 
 async function postNewWindow(windowName) {
     
-    const response = await fetch("/placeholder/", {
+    windowName = "Franks";
+    const workspaceId = getWsId();
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-window/", {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
-            windowName,
-            content: "placeholder"
+            windowName: windowName,
+            workspaceId: workspaceId,
+            username: username
+            
         })
     });
 
@@ -184,4 +192,57 @@ async function postNewWindow(windowName) {
     console.log("I'm sending a window object: \n", result);
 
     return addWindow(windowName);
+}
+
+async function postNewElement(elementLink, windowId) {
+    
+    elementLink = "elem_link_placeholder";
+    windowId = "window_id_placeholder";
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-element/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            windowId: windowId,
+            elementLink: elementLink ,
+            username: username           
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Element POST method failed.");
+    }
+
+    const result = await response.json();
+    console.log("I'm sending an element object: \n", result);
+
+    return addNewElement(windowId, elementLink);
+}
+
+
+async function postNewWorkspace(workspaceName) {
+    
+    workspaceName = "workspace_placeholder";
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-workspace/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            workspaceName: workspaceName,
+            username: username           
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Workspace POST method failed.");
+    }
+
+    const result = await response.json();
+    console.log("I'm sending an workspace object: \n", result);
+
+    return createWorkspace(workspaceName);
 }

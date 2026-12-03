@@ -20,7 +20,7 @@ window.addEventListener("load", async function() {
     workspaceElem.forEach(el => el.addEventListener("click", selectWorkspace));
 
     const addWorkspace = Array.from(document.getElementsByClassName("add-workspace"))[0].getElementsByTagName("button")[0];
-    addWorkspace.addEventListener("click", createWorkspace);
+    addWorkspace.addEventListener("click", postNewWorkspace);
 
     // Update the user space
 
