@@ -138,7 +138,9 @@ function addNewElement(windowId, link, name, imageUrl) {
 function addWindow(windowName) {
     
     const newWindowInner = `
-            <div class="window-name">${windowName}</div>
+            <div class="window-header">
+            <p class="window-name">${windowName}</p>
+            </div>
             <div class="window-content">
                 <div class="window-elements">
                 </div>
@@ -161,8 +163,7 @@ function addWindow(windowName) {
     deleteButton.type = "button";
     deleteButton.textContent = "x";
     deleteButton.addEventListener("click", deleteElement);
-    newWindow.appendChild(deleteButton);
-
+    newWindow.querySelector(".window-header").appendChild(deleteButton);
     return newWindow;
 }
 

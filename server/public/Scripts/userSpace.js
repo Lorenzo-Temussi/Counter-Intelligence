@@ -123,9 +123,10 @@ function selectWorkspace() {
 function createWorkspace(name) {
     console.log("PING!! createWS chiamata!");
     const newWorkspaceInner = `
-                    <img src="Pictures/liz-holmes.jpg" class="account-image">
-                    <p>${name || E. Holmes}</p>
-                    `;
+                    <div class="workspace-details">
+                        <img src="Pictures/liz-holmes.jpg" class="account-image">
+                        <p>${name || E. Holmes}</p>
+                    </div>`;
     const newWorkspace = document.createElement("div");                
     const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];
     
