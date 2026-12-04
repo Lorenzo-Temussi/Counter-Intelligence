@@ -38,7 +38,7 @@ function toggleSidebar() {
 
 async function updateUserPage() {
 
-    const username = "demo_noah";
+    const username = document.getElementById("username").textContent.trim();
 
     const params = new URLSearchParams ({
         username: username
@@ -121,11 +121,12 @@ function selectWorkspace() {
 }   
 
 function createWorkspace(name) {
+    name = name ||document.getElementById("username").textContent.trim();
     console.log("PING!! createWS chiamata!");
     const newWorkspaceInner = `
                     <div class="workspace-details">
                         <img src="Pictures/liz-holmes.jpg" class="account-image">
-                        <p>${name || E. Holmes}</p>
+                        <p class="workspace-name">${name}</p>
                     </div>`;
     const newWorkspace = document.createElement("div");                
     const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];

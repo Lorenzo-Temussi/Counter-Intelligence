@@ -305,14 +305,16 @@ i {
   padding-left: 0.6em;
 
   .delete-button {
-    width: 2.5em;
-    height: 2.5em;
+    width: 2.1em;
+    height: 2.1em;
+    margin-right: 0.3em;
   }
 }
 
 .window-name {
   color: var(--colorC);
   background-color: none;
+  margin: 0.5em;
 }
 
 .window-content {

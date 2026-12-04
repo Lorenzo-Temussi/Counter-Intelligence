@@ -237,9 +237,11 @@ async function postNewWorkspace(workspaceName) {
             username: username           
         })
     });
+    console.log("POST request sent for new workspace:", { workspaceName, username });
 
     if (!response.ok) {
-        throw new Error("Workspace POST method failed.");
+        const details = await response.text();
+        throw new Error(`Workspace POST method failed. Details: ${details}`);
     }
 
     const result = await response.json();

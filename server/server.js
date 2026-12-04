@@ -147,10 +147,10 @@ app.get("/get-user-space/", async (req, res) => {
 });
 
 
-app.post("/placeholder/add-window/", (req, res) => {
+app.post("/placeholder/add-window/", async (req, res) => {
     const {windowName, workspaceId, username} = req.body;
     console.log("Received POST request with data:", { windowName, workspaceId, username });
-    res.json({received: { windowName, workspaceId, username}});   
+    
 
     // Check valid call
 
@@ -158,6 +158,7 @@ app.post("/placeholder/add-window/", (req, res) => {
 
     // Update database accordingly
 
+    
     // Return detailed analysis
 });
 
@@ -175,9 +176,75 @@ app.post("/placeholder/add-element/", (req, res) => {
     // Return detailed analysis
 });
 
-app.post("/placeholder/add-workspace/", (req, res) => {
+app.post("/placeholder/add-workspace/", async (req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received POST request with data:", {workspaceName, username});
+    
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    try {
+        const [getID] = await pool.execute(
+            `SELECT id FROM ci_users WHERE user_slug = ?`,
+            [username.toLowerCase()]
+        );
+
+        console.log("User ID fetched from database:", getID);
+
+        if (getID.length === 0) {
+            return res.status(404).json({ success: false, message: "User not found." });
+        }
+
+        const [insert] = await pool.execute(
+            `INSERT INTO ci_workspaces (slug, title, user_id)
+            VALUES (?, ?, ?)`,
+            [workspaceName.toLowerCase(), workspaceName, getID[0].id]
+        );
+
+    } catch (err) {
+        console.error("Error in query execution (workspace POST):", err);
+        return res.status(500).json({ success: false, message: "Database query failed (workspace POST)" });
+    }
+
+    return res.status(201).json({received: { workspaceName, username}});   
+
+    // Return detailed analysis
+});
+
+app.delete("/placeholder/remove-element/", (req, res) => {
+    const {elementLink, windowName, workspaceId} = req.body;
+    console.log("Received DELETE request with data:", {elementLink, windowName, workspaceId});
+    res.json({received: {elementLink, windowName, workspaceId}});
+    
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    // Return detailed analysis
+});
+
+app.delete("/placeholder/remove-window/", (req, res) => {
+    const {windowName, workspaceId} = req.body;
+    console.log("Received DELETE request with data:", {windowName, workspaceId});
+    res.json({received: {windowName, workspaceId}});
+    
+    // Check valid call
+
+    // Check database legality (non-duplication, proper typing)
+
+    // Update database accordingly
+
+    // Return detailed analysis
+});
+
+app.delete("/placeholder/remove-workspace/", (req, res) => {
+    const {workspaceName, username} = req.body;
+    console.log("Received DELETE request with data:", {workspaceName, username});
     res.json({received: {workspaceName, username}});
     
     // Check valid call
