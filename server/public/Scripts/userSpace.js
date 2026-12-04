@@ -139,7 +139,7 @@ function createWorkspace(name) {
     deleteButton.className = "delete-button";
     deleteButton.type = "button";
     deleteButton.textContent = "x";
-    deleteButton.addEventListener("click", deleteElement);
+    deleteButton.addEventListener("click", deleteWorkspace);
     newWorkspace.appendChild(deleteButton);
 
     return newWorkspace;

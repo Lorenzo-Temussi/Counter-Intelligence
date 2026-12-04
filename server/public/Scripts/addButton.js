@@ -162,7 +162,7 @@ function addWindow(windowName) {
     deleteButton.className = "delete-button";
     deleteButton.type = "button";
     deleteButton.textContent = "x";
-    deleteButton.addEventListener("click", deleteElement);
+    deleteButton.addEventListener("click", deleteWindow);
     newWindow.querySelector(".window-header").appendChild(deleteButton);
     return newWindow;
 }
