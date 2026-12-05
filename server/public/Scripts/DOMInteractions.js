@@ -1,3 +1,11 @@
+// Modify Elements in DOM
+
+//
+
+// Functions to add
+
+//
+
 const addElement = (() => {
     console.log("called");
     let dialog;
@@ -167,85 +175,74 @@ function addWindow(windowName) {
     return newWindow;
 }
 
-async function postNewWindow(windowName) {
+function createWorkspace(name) {
+    name = name ||document.getElementById("username").textContent.trim();
+    console.log("PING!! createWS chiamata!");
+    const newWorkspaceInner = `
+                    <div class="workspace-details">
+                        <img src="Pictures/liz-holmes.jpg" class="account-image">
+                        <p class="workspace-name">${name}</p>
+                    </div>`;
+    const newWorkspace = document.createElement("div");                
+    const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];
     
-    windowName = "Franks";
-    const workspaceId = getWsId();
-    const username = document.getElementById("username").textContent.trim();
+    workspaceList.appendChild(newWorkspace);
+    newWorkspace.innerHTML = newWorkspaceInner;
+    newWorkspace.addEventListener("click", selectWorkspace);
+    newWorkspace.classList.add("workspace-element", "background");
 
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.type = "button";
+    deleteButton.textContent = "x";
+    deleteButton.addEventListener("click", deleteWorkspace);
+    newWorkspace.appendChild(deleteButton);
 
-    const response = await fetch("/placeholder/add-window/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json"},
-        body: JSON.stringify({
-            windowName: windowName,
-            workspaceId: workspaceId,
-            username: username
-            
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error("Window POST method failed.");
-    }
-
-    const result = await response.json();
-    console.log("I'm sending a window object: \n", result);
-
-    return addWindow(windowName);
+    return newWorkspace;
 }
 
-async function postNewElement(elementLink, windowId) {
-    
-    elementLink = "elem_link_placeholder";
-    windowId = "window_id_placeholder";
-    const username = document.getElementById("username").textContent.trim();
+//
 
+// Functions to remove/delete
 
-    const response = await fetch("/placeholder/add-element/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json"},
-        body: JSON.stringify({
-            windowId: windowId,
-            elementLink: elementLink ,
-            username: username           
-        })
-    });
+//
 
-    if (!response.ok) {
-        throw new Error("Element POST method failed.");
-    }
+function deleteElement() {
+   const elemToDelete = this.parentElement;
+   const JSONElement = JSON.stringify({
+      elementLink: elemToDelete.querySelector(".elem-link").textContent.trim(),
+      windowName: elemToDelete.closest(".window").querySelector(".window-name").textContent.trim(),
+      workspaceId: getWsId()
+   });
 
-    const result = await response.json();
-    console.log("I'm sending an element object: \n", result);
+   HTTPDeleteCall("element", JSONElement);   
 
-    return addNewElement(windowId, elementLink);
+   elemToDelete.remove();
 }
 
-
-async function postNewWorkspace(workspaceName) {
-    
-    workspaceName = "workspace_placeholder";
-    const username = document.getElementById("username").textContent.trim();
-
-
-    const response = await fetch("/placeholder/add-workspace/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json"},
-        body: JSON.stringify({
-            workspaceName: workspaceName,
-            username: username           
-        })
-    });
-    console.log("POST request sent for new workspace:", { workspaceName, username });
-
-    if (!response.ok) {
-        const details = await response.text();
-        throw new Error(`Workspace POST method failed. Details: ${details}`);
-    }
-
-    const result = await response.json();
-    console.log("I'm sending an workspace object: \n", result);
-
-    return createWorkspace(workspaceName);
+function deleteWindow() {
+   let elemToDelete = this;
+   while (!elemToDelete.classList.contains("window")) {
+      elemToDelete = elemToDelete.parentElement;
+   }
+   const JSONElement = JSON.stringify({
+      windowName: elemToDelete.querySelector(".window-name").textContent.trim(),
+      workspaceId: getWsId()
+   });
+   HTTPDeleteCall("window", JSONElement);
+   elemToDelete.remove();
+   return elemToDelete;
 }
+
+function deleteWorkspace() {
+   const elemToDelete = this.parentElement;
+   const JSONElement = JSON.stringify({
+      workspaceName: elemToDelete.querySelector(".workspace-name").textContent.trim(),
+      username: document.getElementById("username").textContent.trim()
+   });
+   HTTPDeleteCall("workspace", JSONElement);
+
+   elemToDelete.remove();
+   return elemToDelete;
+}
+

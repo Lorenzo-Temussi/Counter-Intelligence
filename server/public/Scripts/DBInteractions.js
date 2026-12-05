@@ -1,0 +1,170 @@
+
+// GET CALLS
+
+
+async function updateBrowsePage(currentPage, numOfElementsPerPage) {
+    const browseElements = Array.from(document.getElementsByClassName("browse-entry"));
+    const params = new URLSearchParams({
+        currentPage: String(currentPage),
+        numOfElementsPerPage: String(numOfElementsPerPage)
+    });
+    const dbQueryCurrentPage = await fetch(`/get-new-browse/?${params}`);
+    if (!dbQueryCurrentPage.ok) {
+        throw new Error(`Failed to load browse entries (${dbQueryCurrentPage.status})`);
+    }
+    const fetchedJSON = await dbQueryCurrentPage.json();
+    if (fetchedJSON.titles.length === 0) {
+        return false;
+    }
+
+    browseElements.forEach((el, ctr) => {
+        const browseTitle = el.getElementsByClassName("browse-title")[0]; 
+        const browseName = el.getElementsByClassName("browse-name")[0];
+        const title = fetchedJSON.titles[ctr];
+        const name = fetchedJSON.names[ctr];
+
+        if (title === undefined || name === undefined) {
+            el.hidden = true;
+            return;
+        }
+
+        el.hidden = false;
+
+        browseTitle.textContent = title;
+        browseName.textContent = name;
+    })
+
+    return true;
+}
+
+
+async function updateUserPage() {
+
+    const username = document.getElementById("username").textContent.trim();
+
+    const params = new URLSearchParams ({
+        username: username
+    });
+    const dbQueryCurrentPage = await fetch(`/get-user-space/?${params}`);
+
+    if (!dbQueryCurrentPage.ok) {
+        throw new Error("Whoops query went crazy there ahahah...");
+    }
+    
+    const fetchedJSON = await dbQueryCurrentPage.json();
+    userPageData = fetchedJSON;
+    console.log("UUP procced and produced a json: \n", fetchedJSON);
+    renderUserPage(fetchedJSON);
+}
+
+
+
+
+// POST CALLS
+
+async function postNewElement(elementLink, windowId) {
+    
+    elementLink = "elem_link_placeholder";
+    windowId = "window_id_placeholder";
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-element/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            windowId: windowId,
+            elementLink: elementLink ,
+            username: username           
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Element POST method failed.");
+    }
+
+    const result = await response.json();
+    console.log("I'm sending an element object: \n", result);
+
+    return addNewElement(windowId, elementLink);
+}
+
+async function postNewWindow(windowName) {
+    
+    windowName = "Franks";
+    const workspaceId = getWsId();
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-window/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            windowName: windowName,
+            workspaceId: workspaceId,
+            username: username
+            
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Window POST method failed.");
+    }
+
+    const result = await response.json();
+    console.log("I'm sending a window object: \n", result);
+
+    return addWindow(windowName);
+}
+
+
+
+async function postNewWorkspace(workspaceName) {
+    
+    workspaceName = "workspace_placeholder";
+    const username = document.getElementById("username").textContent.trim();
+
+
+    const response = await fetch("/placeholder/add-workspace/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({
+            workspaceName: workspaceName,
+            username: username           
+        })
+    });
+    console.log("POST request sent for new workspace:", { workspaceName, username });
+
+    if (!response.ok) {
+        const details = await response.text();
+        throw new Error(`Workspace POST method failed. Details: ${details}`);
+    }
+
+    const result = await response.json();
+    console.log("I'm sending an workspace object: \n", result);
+
+    return createWorkspace(workspaceName);
+}
+
+// DELETE CALLS
+    // All of them are managed through this one method.
+
+async function HTTPDeleteCall(typeOfElement, JSONElement) {
+   let response, result;
+         
+   response = await fetch(`/placeholder/remove-${typeOfElement}/`, {
+         method: "DELETE",
+         headers: { "Content-Type": "application/json"},
+         body: JSONElement
+      });
+
+      if (!response.ok) {
+         throw new Error(`.${typeOfElement} DELETE method failed.`);
+      }
+
+      result = await response.json();
+      console.log(`I'm sending a ${typeOfElement} object: \n`, result);
+
+}
+
+

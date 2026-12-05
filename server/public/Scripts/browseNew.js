@@ -45,38 +45,3 @@ window.addEventListener("load", async function() {
     }
 });
 
-
-async function updateBrowsePage(currentPage, numOfElementsPerPage) {
-    const browseElements = Array.from(document.getElementsByClassName("browse-entry"));
-    const params = new URLSearchParams({
-        currentPage: String(currentPage),
-        numOfElementsPerPage: String(numOfElementsPerPage)
-    });
-    const dbQueryCurrentPage = await fetch(`/get-new-browse/?${params}`);
-    if (!dbQueryCurrentPage.ok) {
-        throw new Error(`Failed to load browse entries (${dbQueryCurrentPage.status})`);
-    }
-    const fetchedJSON = await dbQueryCurrentPage.json();
-    if (fetchedJSON.titles.length === 0) {
-        return false;
-    }
-
-    browseElements.forEach((el, ctr) => {
-        const browseTitle = el.getElementsByClassName("browse-title")[0]; 
-        const browseName = el.getElementsByClassName("browse-name")[0];
-        const title = fetchedJSON.titles[ctr];
-        const name = fetchedJSON.names[ctr];
-
-        if (title === undefined || name === undefined) {
-            el.hidden = true;
-            return;
-        }
-
-        el.hidden = false;
-
-        browseTitle.textContent = title;
-        browseName.textContent = name;
-    })
-
-    return true;
-}
