@@ -86,6 +86,16 @@ async function postNewElement(windowId, elementLink) {
     const result = await response.json();
     console.log("I'm sending an element object: \n", result);
 
+    // Check that the window is still on page brofre trying to render it
+
+    if (userPageData && Array.isArray(userPageData.elements)) {
+        userPageData.elements.push({ link: elementLink, windowId });
+    }
+
+    if (!document.getElementById(`window-${windowId}`)?.isConnected) {
+        return null;
+    }
+
     return addElement(windowId, elementLink);
 }
 
