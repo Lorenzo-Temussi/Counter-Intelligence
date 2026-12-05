@@ -6,24 +6,50 @@
 
 //
 
-const addElement = (() => {
-    console.log("called");
-    let dialog;
-    let form;
-    let destination;
+function inputNewElement() {
+    let url = null;
+    
+    // Gets clicked
+    console.log("Clicked add element button");
+    const windowId = this.closest(".window").id.split("-")[1];
 
-    function initializeAddLinkDialog() {
-        dialog = document.getElementById("add-link-dialog");
-        form = document.getElementById("add-link-form");
-        const cancelButton = document.getElementById("cancel-add-link");
-        dialog.classList.toggle("hidden");
-
-        form.addEventListener("submit", handleFormSubmit);
-        cancelButton.addEventListener("click", () => dialog.close());
+    if (!windowId) {
+            throw new Error("You haven't declared a window to create the element in.");
     }
 
+    // Create Dialog Box (really makes it visible)
+
+    console.log("Open Dialog!");
+    const dialog = document.getElementById("add-link-dialog");
+    const form = document.getElementById("add-link-form");
+    const cancelButton = document.getElementById("cancel-add-link");
+    dialog.classList.remove("hidden");
+    dialog.showModal();
+
+    form.addEventListener("submit", handleFormSubmit);
+    cancelButton.addEventListener("click", () => dialog.close());
+
+    // parse content
+
+    function handleFormSubmit(event) {
+        event.preventDefault();
+
+        const urlInput = form.querySelector('input[name="url"]');
+        const data = new FormData(form);
+        url = parseHttpUrl(String(data.get("url") ?? "").trim(), urlInput);
+
+        if (!url) {
+            return;
+        }
+
+        form.reset();
+        dialog.close();        
+        return postNewElement(windowId, url);        
+    }
+
+    // idk this  
+
     function parseHttpUrl(value, input) {
-        let url;
         try {
             url = new URL(value);
         } catch {
@@ -41,82 +67,16 @@ const addElement = (() => {
         return url;
     }
 
-    function handleFormSubmit(event) {
-        event.preventDefault();
+    // Conlusion
 
-        const urlInput = form.querySelector('input[name="url"]');
-        const imageInput = form.querySelector('input[name="image"]');
-        const data = new FormData(form);
-        const url = parseHttpUrl(String(data.get("url") ?? "").trim(), urlInput);
 
-        if (!url) {
-            return;
-        }
+    
+    // On submit, call addNewElement with the data from the form, and make form hidden again
 
-        const name = String(data.get("name") ?? "").trim() || url.hostname;
-        const imageValue = String(data.get("image") ?? "").trim();
-        const imageUrl = imageValue
-            ? parseHttpUrl(imageValue, imageInput)
-            : null;
+    
+}
 
-        if (imageValue && !imageUrl) {
-            return;
-        }
-        if (!destination) {
-            throw new Error("No destination window is selected.");
-        }
-
-        const row = document.createElement("div");
-        row.className = "window-element";
-
-        const image = document.createElement("img");
-        image.className = "elem-icon";
-        if (imageUrl) {
-            image.src = imageUrl.href;
-        } else {
-            const faviconUrl = new URL("https://www.google.com/s2/favicons");
-            faviconUrl.searchParams.set("domain_url", url.origin);
-            faviconUrl.searchParams.set("sz", "64");
-            image.src = faviconUrl.href;
-        }
-        image.alt = "";
-
-        const link = document.createElement("a");
-        link.className = "elem-link";
-        link.href = url.href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = name;
-
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete-button";
-        deleteButton.type = "button";
-        deleteButton.textContent = "x";
-        deleteButton.addEventListener("click", deleteElement);
-
-        row.append(image, link, deleteButton);
-        destination.append(row);
-        destination = null;
-        dialog.close();
-    }
-
-    window.addEventListener("load", initializeAddLinkDialog, { once: true });
-
-    return function addElement() {
-        destination = this
-            .closest(".window-content")
-            ?.querySelector(".window-elements");
-
-        if (!destination) {
-            throw new Error("The add button is not inside a window.");
-        }
-
-        form.reset();
-        dialog.showModal();
-    };
-})();
-
-function addNewElement(windowId, link, name, imageUrl) {
+function addElement(windowId, link, name, imageUrl) {
 
     // img primer
 
@@ -163,7 +123,7 @@ function addWindow(windowName) {
     const addWindowDiv = Array.from(document.getElementsByClassName("add-window"))[0];
     document.getElementById("content").insertBefore(newWindow, addWindowDiv);
     newWindow.getElementsByClassName("add-button")[0]
-        .addEventListener("click", addElement);
+        .addEventListener("click", inputNewElement);
 
     
     const deleteButton = document.createElement("button");
@@ -181,13 +141,14 @@ function createWorkspace(name) {
     const newWorkspaceInner = `
                     <div class="workspace-details">
                         <img src="Pictures/liz-holmes.jpg" class="account-image">
-                        <p class="workspace-name">${name}</p>
+                        <p class="workspace-name"></p>
                     </div>`;
     const newWorkspace = document.createElement("div");                
     const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];
     
     workspaceList.appendChild(newWorkspace);
     newWorkspace.innerHTML = newWorkspaceInner;
+    newWorkspace.querySelector(".workspace-name").textContent = name;
     newWorkspace.addEventListener("click", selectWorkspace);
     newWorkspace.classList.add("workspace-element", "background");
 

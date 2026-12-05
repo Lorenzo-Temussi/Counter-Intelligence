@@ -62,10 +62,9 @@ async function updateUserPage() {
 
 // POST CALLS
 
-async function postNewElement(elementLink, windowId) {
+async function postNewElement(windowId, elementLink) {
     
-    elementLink = "elem_link_placeholder";
-    windowId = "window_id_placeholder";
+    
     const username = document.getElementById("username").textContent.trim();
 
 
@@ -73,9 +72,10 @@ async function postNewElement(elementLink, windowId) {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
+            workspaceId: getWsId(),
             windowId: windowId,
             elementLink: elementLink ,
-            username: username           
+            username: username            
         })
     });
 
@@ -86,12 +86,11 @@ async function postNewElement(elementLink, windowId) {
     const result = await response.json();
     console.log("I'm sending an element object: \n", result);
 
-    return addNewElement(windowId, elementLink);
+    return addElement(windowId, elementLink);
 }
 
 async function postNewWindow(windowName) {
     
-    windowName = "Franks";
     const workspaceId = getWsId();
     const username = document.getElementById("username").textContent.trim();
 
@@ -113,17 +112,21 @@ async function postNewWindow(windowName) {
 
     const result = await response.json();
     console.log("I'm sending a window object: \n", result);
-
-    return addWindow(windowName);
+    
+    const newWindow = addWindow(windowName);
+    newWindow.id = `window-${result.id}`;
+    return newWindow;
 }
 
 
 
 async function postNewWorkspace(workspaceName) {
-    
-    workspaceName = "workspace_placeholder";
+    workspaceName = workspaceName.trim();
     const username = document.getElementById("username").textContent.trim();
 
+    if (!workspaceName) {
+        throw new Error("Workspace name cannot be empty.");
+    }
 
     const response = await fetch("/placeholder/add-workspace/", {
         method: "POST",
@@ -143,7 +146,10 @@ async function postNewWorkspace(workspaceName) {
     const result = await response.json();
     console.log("I'm sending an workspace object: \n", result);
 
-    return createWorkspace(workspaceName);
+    const newWorkspace = createWorkspace(workspaceName);
+    newWorkspace.id = String(result.id);
+    newWorkspace.click();
+    return newWorkspace;
 }
 
 // DELETE CALLS

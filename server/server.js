@@ -146,26 +146,51 @@ app.get("/get-user-space/", async (req, res) => {
     }
 });
 
-
 app.post("/placeholder/add-window/", async (req, res) => {
-    const {windowName, workspaceId, username} = req.body;
+
+    const { windowName, workspaceId, username } = req.body;
     console.log("Received POST request with data:", { windowName, workspaceId, username });
-    
 
-    // Check valid call
+    try {
+        if (typeof windowName !== "string" || !windowName.trim() ||
+            !workspaceId || typeof username !== "string") {
+            return res.status(400).json({ success: false, message: "Invalid window details." });
+        }
 
-    // Check database legality (non-duplication, proper typing)
+        const [rows] = await pool.execute(
+            `SELECT COUNT(DISTINCT ws.id) AS ownsWorkspace,
+                    COALESCE(MAX(wd.sort_order), -1) AS maxSortOrder
+             FROM ci_workspaces AS ws
+             JOIN ci_users AS us ON us.id = ws.user_id
+             LEFT JOIN ci_windows AS wd ON wd.workspace_id = ws.id
+             WHERE ws.id = ? AND us.user_slug = ?`,
+            [workspaceId, username.toLowerCase()]
+        );
 
-    // Update database accordingly
+        if (!Number(rows[0].ownsWorkspace)) {
+            return res.status(404).json({ success: false, message: "Workspace not found." });
+        }
 
-    
-    // Return detailed analysis
+        const title = windowName.trim();
+        const nextSortOrder = Number(rows[0].maxSortOrder) + 1;
+        const [insert] = await pool.execute(
+            `INSERT INTO ci_windows (workspace_id, title, slug, sort_order)
+             VALUES (?, ?, ?, ?)`,
+            [workspaceId, title, title.toLowerCase(), nextSortOrder]
+        );
+
+        return res.status(201).json({ id: insert.insertId, title });
+
+    } catch (err) {
+        console.error("Error in query execution (window POST):", err);
+        return res.status(500).json({ success: false, message: "Database query failed (window POST)" });
+    }
 });
 
 app.post("/placeholder/add-element/", (req, res) => {
-    const {elementLink, windowId, username} = req.body;
-    console.log("Received POST request with data:", {elementLink, windowId, username});
-    res.json({received: {elementLink, windowId, username}});  
+    const {workspaceId, elementLink, windowId, username} = req.body;
+    console.log("Received POST request with data:", {workspaceId, elementLink, windowId, username});
+    res.json({received: {workspaceId, elementLink, windowId, username}});  
     
     // Check valid call
 
@@ -179,14 +204,13 @@ app.post("/placeholder/add-element/", (req, res) => {
 app.post("/placeholder/add-workspace/", async (req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received POST request with data:", {workspaceName, username});
-    
-    // Check valid call
-
-    // Check database legality (non-duplication, proper typing)
-
-    // Update database accordingly
 
     try {
+        if (typeof workspaceName !== "string" || !workspaceName.trim() ||
+            typeof username !== "string") {
+            return res.status(400).json({ success: false, message: "Invalid workspace details." });
+        }
+
         const [getID] = await pool.execute(
             `SELECT id FROM ci_users WHERE user_slug = ?`,
             [username.toLowerCase()]
@@ -198,20 +222,18 @@ app.post("/placeholder/add-workspace/", async (req, res) => {
             return res.status(404).json({ success: false, message: "User not found." });
         }
 
+        const title = workspaceName.trim();
         const [insert] = await pool.execute(
             `INSERT INTO ci_workspaces (slug, title, user_id)
             VALUES (?, ?, ?)`,
-            [workspaceName.toLowerCase(), workspaceName, getID[0].id]
+            [title.toLowerCase(), title, getID[0].id]
         );
 
+        return res.status(201).json({ id: insert.insertId, title });
     } catch (err) {
         console.error("Error in query execution (workspace POST):", err);
         return res.status(500).json({ success: false, message: "Database query failed (workspace POST)" });
     }
-    console.log("Workspace added successfully:", {workspaceName, username});
-    return res.status(201).json({received: { workspaceName, username}});   
-
-    // Return detailed analysis
 });
 
 app.delete("/placeholder/remove-element/", (req, res) => {
@@ -228,11 +250,24 @@ app.delete("/placeholder/remove-element/", (req, res) => {
     // Return detailed analysis
 });
 
-app.delete("/placeholder/remove-window/", (req, res) => {
+app.delete("/placeholder/remove-window/", async (req, res) => {
     const {windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {windowName, workspaceId});
-    res.json({received: {windowName, workspaceId}});
-    
+
+    try {
+        
+        const [operation] = await pool.execute(
+            `DELETE FROM ci_windows
+            WHERE slug = ? AND workspace_id = ?`,
+            [windowName.toLowerCase(), workspaceId]
+        );
+
+    } catch (err) {
+        console.error("Error in query execution (window DELETE):", err);
+        return res.status(500).json({ success: false, message: "Database query failed (window DELETE)" });
+    }
+    console.log("Window deleted successfully:", {windowName, workspaceId});
+    return res.status(201).json({received: {windowName, workspaceId}}); 
     // Check valid call
 
     // Check database legality (non-duplication, proper typing)

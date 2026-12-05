@@ -5,12 +5,17 @@ window.addEventListener("load", async function() {
     
 
     const addElemBtn = Array.from(this.document.getElementsByClassName("add-button"));
-    addElemBtn.forEach(btn => btn.addEventListener("click", addElement));
+    addElemBtn.forEach(btn => btn.addEventListener("click", inputNewElement));
     const delElemBtn = Array.from(this.document.getElementsByClassName("delete-button"));
     delElemBtn.forEach(btn => btn.addEventListener("click", deleteElement));
 
     const addWindBtn = Array.from(this.document.getElementsByClassName("add-window-button"));
-    addWindBtn.forEach(btn => btn.addEventListener("click", postNewWindow));
+
+    // TODO: rework this here thing into an actual separate function, then called here
+    addWindBtn.forEach(btn => btn.addEventListener("click", () => {
+        const name = window.prompt("Window name")?.trim();
+        if (name) postNewWindow(name).catch(console.error);
+    }));
     
     const sidebar = this.document.getElementById("sidebar");
     sidebar.addEventListener("mouseover", toggleLeftSidebar);
@@ -20,7 +25,10 @@ window.addEventListener("load", async function() {
     workspaceElem.forEach(el => el.addEventListener("click", selectWorkspace));
 
     const addWorkspace = Array.from(document.getElementsByClassName("add-workspace"))[0].getElementsByTagName("button")[0];
-    addWorkspace.addEventListener("click", postNewWorkspace);
+    addWorkspace.addEventListener("click", () => {
+        const name = window.prompt("Workspace name")?.trim();
+        if (name) postNewWorkspace(name).catch(console.error);
+    });
 
     // Update the user space
 
@@ -102,7 +110,7 @@ function renderWorkspace() {
             userPageData.elements
             .filter(el => String(el.windowId) === String(window.id))
             .forEach(el => {
-                const newElement = addNewElement(window.id, el.link, null, null);
+                const newElement = addElement(window.id, el.link, null, null);
             });
         });
 }
