@@ -7,8 +7,8 @@ Create a new Window, give it a relevant name, fill it with all the links of the 
 
 MILESTONES:
 
-- actually scrapes names and icons from the page.
-- save JSON of your setup to share
-- option to open every page in the window at the same time
+- actually scrapes names and icons from the page.                     COMPLETE
+- save JSON of your setup to share                                    
+- option to open every page in the window at the same time            
 - faster editing options
 - separate modes for adding and deleting elements
