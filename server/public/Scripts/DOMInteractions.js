@@ -195,14 +195,18 @@ function deleteWindow() {
    return elemToDelete;
 }
 
-function deleteWorkspace() {
+function deleteWorkspace(event) {
+   event.stopPropagation();
    const elemToDelete = this.parentElement;
+   const fallbackWorkspace = elemToDelete.previousElementSibling || elemToDelete.nextElementSibling;
+   const wasSelected = elemToDelete.classList.contains("selected");
    const JSONElement = JSON.stringify({
       workspaceName: elemToDelete.querySelector(".workspace-name").textContent.trim(),
       username: document.getElementById("username").textContent.trim()
    });
    HTTPDeleteCall("workspace", JSONElement);
 
+   if (wasSelected) fallbackWorkspace?.click();
    elemToDelete.remove();
    return elemToDelete;
 }

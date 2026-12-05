@@ -187,18 +187,59 @@ app.post("/placeholder/add-window/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-element/", (req, res) => {
-    const {workspaceId, elementLink, windowId, username} = req.body;
-    console.log("Received POST request with data:", {workspaceId, elementLink, windowId, username});
-    res.json({received: {workspaceId, elementLink, windowId, username}});  
-    
-    // Check valid call
+app.post("/placeholder/add-element/", async (req, res) => {
+    const { workspaceId, elementLink, windowId, username } = req.body;
 
-    // Check database legality (non-duplication, proper typing)
+    let connection;
+    let inTransaction = false;
+    try {
+        connection = await pool.getConnection();
+        await connection.beginTransaction();
+        inTransaction = true;
 
-    // Update database accordingly
+        const [windows] = await connection.execute(
+            `SELECT wd.id
+             FROM ci_windows wd
+             JOIN ci_workspaces ws ON ws.id = wd.workspace_id
+             JOIN ci_users us ON us.id = ws.user_id
+             WHERE wd.id = ? AND ws.id = ? AND us.user_slug = ?
+             FOR UPDATE`,
+            [windowId, workspaceId, username.toLowerCase()]
+        );
+        if (!windows.length) {
+            await connection.rollback();
+            inTransaction = false;
+            return res.status(404).json({ message: "Window not found." });
+        }
 
-    // Return detailed analysis
+        const [duplicates] = await connection.execute(
+            "SELECT id FROM ci_elements WHERE window_id = ? AND BINARY link = BINARY ? LIMIT 1",
+            [windowId, elementLink]
+        );
+        if (duplicates.length) {
+            await connection.rollback();
+            inTransaction = false;
+            return res.status(409).json({ message: "That link is already in this window." });
+        }
+
+        const [[{ nextSortOrder }]] = await connection.execute(
+            "SELECT COALESCE(MAX(sort_order) + 1, 0) AS nextSortOrder FROM ci_elements WHERE window_id = ?",
+            [windowId]
+        );
+        const [insert] = await connection.execute(
+            "INSERT INTO ci_elements (window_id, link, sort_order) VALUES (?, ?, ?)",
+            [windowId, elementLink, nextSortOrder]
+        );
+        await connection.commit();
+        inTransaction = false;
+        return res.status(201).json({ id: insert.insertId, windowId, link: elementLink });
+    } catch (err) {
+        if (inTransaction) await connection.rollback();
+        console.error("Error in query execution (element POST):", err);
+        return res.status(500).json({ message: "Database query failed (element POST)." });
+    } finally {
+        connection?.release();
+    }
 });
 
 app.post("/placeholder/add-workspace/", async (req, res) => {
@@ -236,10 +277,10 @@ app.post("/placeholder/add-workspace/", async (req, res) => {
     }
 });
 
-app.delete("/placeholder/remove-element/", (req, res) => {
+app.delete("/placeholder/remove-element/", async (req, res) => {
     const {elementLink, windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {elementLink, windowName, workspaceId});
-    res.json({received: {elementLink, windowName, workspaceId}});
+    
     
     // Check valid call
 
@@ -248,6 +289,22 @@ app.delete("/placeholder/remove-element/", (req, res) => {
     // Update database accordingly
 
     // Return detailed analysis
+    try {
+        
+        const [operation] = await pool.execute(
+            `DELETE el FROM ci_elements AS el
+            JOIN ci_windows AS wd
+            ON el.window_id = wd.id
+            WHERE el.link = ? AND wd.workspace_id = ? AND wd.slug = ?`,
+            [elementLink, workspaceId, windowName.toLowerCase()]
+        );
+        if (!operation.affectedRows) return res.status(404).json({ message: "Element not found." });
+        return res.json({ received: { elementLink, windowName, workspaceId } });
+
+    } catch (err) {
+        console.error("Error in query execution (element DELETE):", err);
+        return res.status(500).json({ success: false, message: "Database query failed (element DELETE)" });
+    }
 });
 
 app.delete("/placeholder/remove-window/", async (req, res) => {

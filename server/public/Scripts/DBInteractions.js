@@ -181,6 +181,10 @@ async function HTTPDeleteCall(typeOfElement, JSONElement) {
       result = await response.json();
       console.log(`I'm sending a ${typeOfElement} object: \n`, result);
 
+      if (typeOfElement === "workspace") {
+        
+      }
+
 }
 
 
