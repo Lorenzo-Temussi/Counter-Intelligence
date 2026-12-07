@@ -12,112 +12,44 @@
     </link>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&display=swap&family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Oxanium:wght@200..800&display=swap" rel="stylesheet">
 
     <title>Counter - Intelligence</title>
 </head>
 
 <!--The dialog used to add new elements--> 
 
-<dialog id="add-link-dialog" class="hidden">
-    <form id="add-link-form">
-        <label>
-            <p>Insert link*:</p>
-            <input name="url" type="url" required>
-        </label>
-
-        <label>
-            <p>Insert name:</p>
-            <input name="name" type="text">
-        </label>
-
-        <label>
-            <p>Insert pic URL:</p>
-            <input name="image" type="url">
-        </label>
-        
-        <p id="small">Elements marked with * are mandatory</p>
-
-        <div id="add-link-buttons">
-            <button type="button" id="cancel-add-link">Cancel</button>
-            <button type="submit" id="submit-add-link">Confirm</button>
-        </div>
-        
-    </form>
-</dialog>
 
 <body>
     <div id="title-box">
-        <h1 class="bungee-hairline-regular">Counter - Intelligence</h1>
+        <h1 class="bungee-hairline header-effect-main w-800">Counter - Intelligence</h1>
         <hr>
-        <h2 class="bungee-hairline-regular">Now with more Magnifica Humanitas</h2>
+        <h2 class="bungee-hairline header-effect-secondary w-800">Now with more Magnifica Humanitas</h2>
     </div>
     
     <div id="main">
+        <form>
+            <p class="oxanium before-we-start w-800">Before we start...</p>
 
-        <!--Sidebar and such--> 
-        
-        <div id="sidebar" class="sidebar-compact">
-            <div class="workspace-list">
-
-                <div class="workspace-element selected">
-                    <img src="Pictures/liz-holmes.jpg" class="account-image">
-                    <p class=>E. Holmes</p>
-                </div>
-                <div class="workspace-element background">
-                    <img src="Pictures/punished-trump.jpeg" class="account-image">
-                    <p class=>S. Trump</p>
-                </div>
-                <div class="workspace-element background" >
-                    <img src="Pictures/horse.jpg" class="account-image">
-                    <p class=>E. Horse</p>
+            <div class="login-fields">
+                <div class="login-field">
+                    <label class="chakra-petch w-400" for="username">Username or e-mail address: </label>
+                    <input type="text" name="username">
                 </div>
                 
-            </div>
-            <div class="add-workspace">
-                    <button>+</button>
-                </div>
-        </div>
 
-        <!--The fixed button suite-->
-        <div class="button-suite-container">
-            <div>
-                <button id="operations-button">
-                    <i class="fa fa-chevron-left fa-3x"></i>
-                </button>
-            </div>
-            <div>
-                <button onclick="location.href = 'browse-new';">
-                    <i class="fa fa-database fa-3x"></i>
-                </button>
-            </div>
-            <div>
-                <button>
-                    <i class="fa fa-users fa-3x"></i>
-                </button>
-            </div>
-            <div>
-                <button>
-                    <i class="fa fa-cogs fa-3x"></i>
-                </button>
-            </div>
-        </div>
-
-        <div id="content">
-            <div class="container" id="w1">
-                <div class="window-name">Games</div>
-                <div class="window-content">
-                    <div class="window-elements">
-                    </div>
-                    <div class="add-elem">
-                        <button class="add-button">+</button>
-                    </div>
+                <div class="login-field">
+                    <label class="chakra-petch w-400" for="password">Password:</label>
+                    <input type="text" name="password">
                 </div>
             </div>
-            <div class="container add-window">
-                <button class="add-window-button">+</button>
+
+            <hr>
+            <div class="submit-field">
+                <input type="submit" value="Guest Login" class="guest-login-button chakra-petch w-800">
+                <input type="submit" value="Login" class="login-button chakra-petch w-800">
             </div>
-        </div>
+        </form>
     </div>
 </body>
 
