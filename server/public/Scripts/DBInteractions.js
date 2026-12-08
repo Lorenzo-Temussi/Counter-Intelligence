@@ -172,19 +172,42 @@ async function HTTPDeleteCall(typeOfElement, JSONElement) {
          method: "DELETE",
          headers: { "Content-Type": "application/json"},
          body: JSONElement
-      });
+    });
 
-      if (!response.ok) {
-         throw new Error(`.${typeOfElement} DELETE method failed.`);
-      }
+    if (!response.ok) {
+        throw new Error(`.${typeOfElement} DELETE method failed.`);
+    }
 
-      result = await response.json();
-      console.log(`I'm sending a ${typeOfElement} object: \n`, result);
+    result = await response.json();
+    console.log(`I'm sending a ${typeOfElement} object: \n`, result);
 
-      if (typeOfElement === "workspace") {
-        
-      }
-
+    if (typeOfElement === "workspace") {
+     // TODO
+    }
 }
 
+async function tryLogin(event) {
+    
+    event.preventDefault();
+
+    const data = new FormData(event.currentTarget);
+    const credentials = {
+        email: String(data.get("email") ?? "").trim(),
+        password: String(data.get("password") ?? "")
+    };
+
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials)
+    });
+
+
+    if (!response.ok) {
+        throw new Error(`The login attempt was unsuccesful.`);
+    }
+
+    const result = await response.json();
+    console.log(`I have sent a login request: \n`, result);
+}
 

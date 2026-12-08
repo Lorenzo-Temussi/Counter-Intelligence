@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2/promise');
 const app = express();
+const jwt = require("jsonwebtoken");
 const port = 3000;
 
 // pool init
@@ -20,6 +21,37 @@ const pool = mysql.createPool({
 // This line tells Express to serve static files from a folder named 'public'
 app.use(express.static('public'));
 app.use(express.json());
+
+app.post("/api/login", async (req, res) => {
+    const { email, password } = req.body;
+    const query = "SELECT id, username FROM ci_users WHERE email = ? AND pw_hash = ?";
+    const jwtSecret = process.env.JWT_SECRET;
+    try {
+        const [righe, colonne] = await pool.execute(query, [email, password]);
+        const user = righe[0];
+        const payload = {
+            userId: user.id,
+            userName: user.username,
+        };
+        const token = jwt.sign(payload, jwtSecret, {
+            algorithm: "HS256",
+            expiresIn: "1h"
+        });
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: true,
+            maxAge: 3600000,
+            sameSite: "Strict"
+        });
+        return res.json({
+            success: true,
+            message: "Login riuscito"
+        });
+    } catch (err) {
+        console.error("Error in query execution (login o algo):", err);
+        return res.status(500).json({ success: false, message: "Login attempt failed. Buy a better computer." });
+    }
+});
 
 app.get('/', (req, res) => {
     res.sendFile(__dirname + '/public/index.html');

@@ -1,4 +1,4 @@
-/* PALETTE */
+/*#region PALETTE */
 
 :root {
   --colorA: #627932;
@@ -20,6 +20,7 @@
   color: var(--colorE);
   text-shadow: 1px 0px var(--colorD);
 }
+/*#endregion PALETTE */
 
 /*#region FONTS */
 
@@ -64,10 +65,7 @@
 
 /*#endregion SIZES */
 
-
-
-
-/* OUTER PAGE */
+/*#region OUTER PAGE */
 
 html {
   height: 100%;
@@ -104,7 +102,9 @@ body {
   height: 100%;
 }
 
-/* SIDEBAR */
+/*#endregion OUTER PAGE */
+
+/*#region SIDEBAR */
 
 #sidebar {
   height: 100%;
@@ -208,7 +208,9 @@ body {
   }
 }
 
-/* fixed button suite */
+/*#endregion SIDEBAR */
+
+/*#region Fixed button suite */
 
 .button-suite-container {
   margin-top: 2em;
@@ -253,7 +255,9 @@ i {
   }
 }
 
-/* CONTENT */
+/*#endregion*/
+
+/*#region CONTENT */
 
 #content {
   width: 75%;
@@ -385,7 +389,9 @@ i {
   background-color: #61b600;
 }
 
-/* DIALOG */
+/*#endregion CONTENT */
+
+/*#region DIALOG */
 
 #add-link-dialog {
   background-color: var(--colorB);
@@ -426,9 +432,9 @@ i {
   }
 }
 
+/*#endregion DIALOG */
 
-
-/* PAGE 404 */
+/*#region PAGE 404 */
 
 #code-404 {
   font-size: 20em;
@@ -436,7 +442,9 @@ i {
   color: var(--colorB);
 }
 
-/* BROWSE_NEW */
+/*#endregion PAGE404 */
+
+/*#region BROWSE_NEW */
 
 .container.browse-new {
   width: 40%;
@@ -525,8 +533,10 @@ i {
 .the-grid .browse-entry[hidden] {
   display: none;
 }
+
+/*#endregion BROWSE_NEW */
   
-/* LOGIN PAGE */
+/*#region LOGIN PAGE */
 
 form {
   background-color: #a8a26b;
@@ -601,3 +611,5 @@ form {
   text-align: center;
   margin-bottom: 2em;
 }
+
+/*#endregion LOGIN*/

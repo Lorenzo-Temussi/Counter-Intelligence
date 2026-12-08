@@ -4,10 +4,8 @@
 <head>
     <meta lang="en">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"><!-- Gets Icons-->
-    <script src="Scripts/init.js"></script>
-    <script src="Scripts/addButton.js"></script>
-    <script src="Scripts/deleteButton.js"></script>
-    <script src="Scripts/JSONManager.js"></script>
+    <script src="Scripts/DBInteractions.js"></script>
+    <script src="Scripts/login.js"></script>
     <link rel=stylesheet href="Styles/style.css">
     </link>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,26 +26,26 @@
     </div>
     
     <div id="main">
-        <form>
+        <form class="login-form">
             <p class="oxanium before-we-start w-800">Before we start...</p>
 
             <div class="login-fields">
                 <div class="login-field">
-                    <label class="chakra-petch w-400" for="username">Username or e-mail address: </label>
-                    <input type="text" name="username">
+                    <label class="chakra-petch w-400" for="email">e-mail address: </label>
+                    <input type="email" name="email" required class="username-field">
                 </div>
                 
 
                 <div class="login-field">
                     <label class="chakra-petch w-400" for="password">Password:</label>
-                    <input type="text" name="password">
+                    <input type="text" name="password" required class="password-field">
                 </div>
             </div>
 
             <hr>
             <div class="submit-field">
                 <input type="submit" value="Guest Login" class="guest-login-button chakra-petch w-800">
-                <input type="submit" value="Login" class="login-button chakra-petch w-800">
+                <input type="submit" value="Login" class="login-button chakra-petch w-800" click="tryLogin">
             </div>
         </form>
     </div>
