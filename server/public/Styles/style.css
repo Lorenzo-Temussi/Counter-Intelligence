@@ -552,7 +552,7 @@ i {
   
 /*#region LOGIN PAGE */
 
-form {
+.login-form {
   background-color: #a8a26b;
   border: none;
   border-radius: 5em;
