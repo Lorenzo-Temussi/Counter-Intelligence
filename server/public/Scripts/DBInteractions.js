@@ -21,9 +21,9 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
         const browseTitle = el.getElementsByClassName("browse-title")[0]; 
         const browseName = el.getElementsByClassName("browse-name")[0];
         const title = fetchedJSON.titles[ctr];
-        const name = fetchedJSON.names[ctr];
+        const slug = fetchedJSON.slugs[ctr];
 
-        if (title === undefined || name === undefined) {
+        if (title === undefined || slug === undefined) {
             el.hidden = true;
             return;
         }
@@ -31,7 +31,8 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
         el.hidden = false;
 
         browseTitle.textContent = title;
-        browseName.textContent = name;
+        browseName.textContent = slug;
+        browseName.addEventListener("click", visitPage);
     })
 
     return true;
@@ -40,7 +41,7 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
 
 async function updateUserPage() {
 
-    const username = document.getElementById("username").textContent.trim();
+    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
     const params = new URLSearchParams ({
         username: username

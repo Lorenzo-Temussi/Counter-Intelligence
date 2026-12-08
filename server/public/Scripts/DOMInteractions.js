@@ -140,7 +140,7 @@ function createWorkspace(name) {
     console.log("PING!! createWS chiamata!");
     const newWorkspaceInner = `
                     <div class="workspace-details">
-                        <img src="Pictures/liz-holmes.jpg" class="account-image">
+                        <img src="/Pictures/liz-holmes.jpg" class="account-image">
                         <p class="workspace-name"></p>
                     </div>`;
     const newWorkspace = document.createElement("div");                

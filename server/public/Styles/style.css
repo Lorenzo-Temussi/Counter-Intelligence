@@ -528,10 +528,24 @@ i {
 
 .browse-name {
   color:#e49c9c;
+  text-decoration: underline;
+
+  &:hover {
+    cursor: pointer;
+  }
 }
 
 .the-grid .browse-entry[hidden] {
   display: none;
+}
+
+.browse-clickable-text {
+  display: flex;
+
+  .separator {
+    margin-left: 1em;
+    margin-right: 1em;
+  }
 }
 
 /*#endregion BROWSE_NEW */
@@ -553,7 +567,7 @@ form {
     margin-top: 2em;
   }
 
-  input {
+  input, .guest-login-button {
     border: none;
     border-radius: 1em;
   }
@@ -587,7 +601,7 @@ form {
   margin-right: 0;
 
 
-  input {
+  input, .guest-login-button {
     height: 5em;
     color: var(--colorE);
     width: 20%;

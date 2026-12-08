@@ -61,7 +61,9 @@ app.get('/browse-new', (req, res) => {
     res.sendFile(__dirname + '/public/htmls/browseNew.html');
 });
 
-app.get('/user-space', (req, res) => {
+app.get(['/user-space', '/user-space/:username'], (req, res) => {
+    const username = req.params.username;
+    console.log(`Go to ${username}'s page`);
     res.sendFile(__dirname + '/public/htmls/user-space.html');
 });
 
@@ -85,7 +87,7 @@ app.get("/get-new-browse/", async (req, res) => {
 
     try {
         const [rows] = await pool.execute(
-            `SELECT us.username, ws.title 
+            `SELECT us.user_slug, ws.title 
             FROM ci_workspaces AS ws
             JOIN ci_users AS us
             ON us.id = ws.user_id
@@ -97,7 +99,7 @@ app.get("/get-new-browse/", async (req, res) => {
 
         res.json({
             titles: rows.map(row => row.title),
-            names: rows.map(row => row.username),
+            slugs: rows.map(row => row.user_slug)
         });
     } catch (err) {
         console.error("Error in query execution:", err);
