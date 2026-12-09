@@ -1,4 +1,4 @@
-/* PALETTE */
+/*#region PALETTE */
 
 :root {
   --colorA: #627932;
@@ -11,20 +11,61 @@
   --gradientB: #a8a26b;
 }
 
-/* FONTS */
+.header-effect-main {
+  color: var(--colorC);
+  text-shadow: 2px 0px var(--colorD);
+}
 
-.bungee-hairline-regular {
+.header-effect-secondary {
+  color: var(--colorE);
+  text-shadow: 1px 0px var(--colorD);
+}
+/*#endregion PALETTE */
+
+/*#region FONTS */
+
+.bungee-hairline {
   font-family: "Bungee Hairline", sans-serif;
-  font-weight: 800;
   font-style: normal;
 }
 
-#small {
+.oxanium {
+  font-family: "Oxanium", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.chakra-petch {
+  font-family: "Chakra Petch", sans-serif;
+  font-style: normal;
+}
+
+/*#endregion */
+
+/*#region WEIGHTS */
+.w-400{
+  font-weight: 400;
+}
+
+.w-800{
+  font-weight: 800;
+}
+
+.w-1200{
+  font-weight: 1200;
+}
+
+/*#endregion WEIGHTS */
+
+/*#region SIZES */
+.size-07 {
   font-size: 0.7em;
 }
 
 
-/* OUTER PAGE */
+/*#endregion SIZES */
+
+/*#region OUTER PAGE */
 
 html {
   height: 100%;
@@ -42,16 +83,11 @@ hr {
 }
 
 h1 {
-  color: var(--colorC);
   font-size: 4em;
   margin: auto;
-  text-shadow: 2px 0px var(--colorD);
 }
 
-h2 {
-  color: var(--colorE);
-  text-shadow: 1px 0px var(--colorD);
-}
+
 
 body {
   background-color: var(--colorA);
@@ -66,7 +102,9 @@ body {
   height: 100%;
 }
 
-/* SIDEBAR */
+/*#endregion OUTER PAGE */
+
+/*#region SIDEBAR */
 
 #sidebar {
   height: 100%;
@@ -170,7 +208,9 @@ body {
   }
 }
 
-/* fixed button suite */
+/*#endregion SIDEBAR */
+
+/*#region Fixed button suite */
 
 .button-suite-container {
   margin-top: 2em;
@@ -215,7 +255,9 @@ i {
   }
 }
 
-/* CONTENT */
+/*#endregion*/
+
+/*#region CONTENT */
 
 #content {
   width: 75%;
@@ -347,7 +389,9 @@ i {
   background-color: #61b600;
 }
 
-/* DIALOG */
+/*#endregion CONTENT */
+
+/*#region DIALOG */
 
 #add-link-dialog {
   background-color: var(--colorB);
@@ -388,9 +432,9 @@ i {
   }
 }
 
+/*#endregion DIALOG */
 
-
-/* PAGE 404 */
+/*#region PAGE 404 */
 
 #code-404 {
   font-size: 20em;
@@ -398,7 +442,9 @@ i {
   color: var(--colorB);
 }
 
-/* BROWSE_NEW */
+/*#endregion PAGE404 */
+
+/*#region BROWSE_NEW */
 
 .container.browse-new {
   width: 40%;
@@ -482,9 +528,102 @@ i {
 
 .browse-name {
   color:#e49c9c;
+  text-decoration: underline;
+
+  &:hover {
+    cursor: pointer;
+  }
 }
 
 .the-grid .browse-entry[hidden] {
   display: none;
 }
+
+.browse-clickable-text {
+  display: flex;
+
+  .separator {
+    margin-left: 1em;
+    margin-right: 1em;
+  }
+}
+
+/*#endregion BROWSE_NEW */
   
+/*#region LOGIN PAGE */
+
+.login-form {
+  background-color: #a8a26b;
+  border: none;
+  border-radius: 5em;
+  padding: 4em;
+  margin: 4em;
+  width: fit-content;
+  height: fit-content;
+
+  hr {
+    width: 80%;
+    color: var(--colorA);
+    margin-top: 2em;
+  }
+
+  input, .guest-login-button {
+    border: none;
+    border-radius: 1em;
+  }
+}
+
+.login-fields {
+  width: 40em;
+  margin: auto;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 1em;
+  margin-right: 0;
+
+  input{
+    width: 30%;
+    height: 3em;
+  }
+}
+
+.submit-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: right;
+  margin: 2em;
+  margin-bottom: 0;
+  margin-right: 0;
+
+
+  input, .guest-login-button {
+    height: 5em;
+    color: var(--colorE);
+    width: 20%;
+  }
+}
+
+.guest-login-button {
+  background-color: var(--colorA);
+}
+
+
+.login-button {
+  background-color: var(--colorB);
+  margin-left: 2em;  
+}
+
+.before-we-start {
+  color: var(--colorB);
+  font-size: 3em;
+  margin: auto;
+  text-align: center;
+  margin-bottom: 2em;
+}
+
+/*#endregion LOGIN*/

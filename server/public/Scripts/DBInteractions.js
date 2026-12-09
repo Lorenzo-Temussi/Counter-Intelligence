@@ -21,9 +21,9 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
         const browseTitle = el.getElementsByClassName("browse-title")[0]; 
         const browseName = el.getElementsByClassName("browse-name")[0];
         const title = fetchedJSON.titles[ctr];
-        const name = fetchedJSON.names[ctr];
+        const slug = fetchedJSON.slugs[ctr];
 
-        if (title === undefined || name === undefined) {
+        if (title === undefined || slug === undefined) {
             el.hidden = true;
             return;
         }
@@ -31,7 +31,8 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
         el.hidden = false;
 
         browseTitle.textContent = title;
-        browseName.textContent = name;
+        browseName.textContent = slug;
+        browseName.addEventListener("click", visitPage);
     })
 
     return true;
@@ -40,7 +41,7 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
 
 async function updateUserPage() {
 
-    const username = document.getElementById("username").textContent.trim();
+    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
     const params = new URLSearchParams ({
         username: username
@@ -85,6 +86,16 @@ async function postNewElement(windowId, elementLink) {
 
     const result = await response.json();
     console.log("I'm sending an element object: \n", result);
+
+    // Check that the window is still on page brofre trying to render it
+
+    if (userPageData && Array.isArray(userPageData.elements)) {
+        userPageData.elements.push({ link: elementLink, windowId });
+    }
+
+    if (!document.getElementById(`window-${windowId}`)?.isConnected) {
+        return null;
+    }
 
     return addElement(windowId, elementLink);
 }
@@ -162,15 +173,42 @@ async function HTTPDeleteCall(typeOfElement, JSONElement) {
          method: "DELETE",
          headers: { "Content-Type": "application/json"},
          body: JSONElement
-      });
+    });
 
-      if (!response.ok) {
-         throw new Error(`.${typeOfElement} DELETE method failed.`);
-      }
+    if (!response.ok) {
+        throw new Error(`.${typeOfElement} DELETE method failed.`);
+    }
 
-      result = await response.json();
-      console.log(`I'm sending a ${typeOfElement} object: \n`, result);
+    result = await response.json();
+    console.log(`I'm sending a ${typeOfElement} object: \n`, result);
 
+    if (typeOfElement === "workspace") {
+     // TODO
+    }
 }
 
+async function tryLogin(event) {
+    
+    event.preventDefault();
+
+    const data = new FormData(event.currentTarget);
+    const credentials = {
+        email: String(data.get("email") ?? "").trim(),
+        password: String(data.get("password") ?? "")
+    };
+
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials)
+    });
+
+
+    if (!response.ok) {
+        throw new Error(`The login attempt was unsuccesful.`);
+    }
+
+    const result = await response.json();
+    console.log(`I have sent a login request: \n`, result);
+}
 

@@ -12,7 +12,7 @@ window.addEventListener("load", async function() {
                             <img src="Pictures/liz-holmes.jpg" class="account-image">   
                         </div>
                         <div class="browse-description">
-                            <p><span class="browse-name"></span> :/ /: <span class="browse-title"></span></p>
+                            <div class="browse-clickable-text"><a class="browse-name"></a><p class="separator">:/ /: </p><a class="browse-title"></a></div>
                         </div>
                     `;
     const newBrowseElement = document.createElement("div");                
@@ -44,4 +44,9 @@ window.addEventListener("load", async function() {
         currentPage = nextPageNumber;
     }
 });
+
+function visitPage(event) {
+    const username = event.currentTarget.textContent.trim();
+    window.location.assign(`/user-space/${encodeURIComponent(username)}`);
+}
 
