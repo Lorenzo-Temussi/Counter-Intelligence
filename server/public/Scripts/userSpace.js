@@ -2,8 +2,6 @@ let userPageData;
 
 window.addEventListener("load", async function() {
 
-    
-
     const addElemBtn = Array.from(this.document.getElementsByClassName("add-button"));
     addElemBtn.forEach(btn => btn.addEventListener("click", inputNewElement));
     const delElemBtn = Array.from(this.document.getElementsByClassName("delete-button"));
@@ -29,6 +27,9 @@ window.addEventListener("load", async function() {
         const name = window.prompt("Workspace name")?.trim();
         if (name) postNewWorkspace(name).catch(console.error);
     });
+
+    const username = this.document.querySelector("#username");
+    username.textContent = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
     // Update the user space
 
