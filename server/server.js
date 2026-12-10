@@ -71,6 +71,17 @@ app.get('/send-JSON', (req,res) => {
     res.json({message: "Here's little JSON!"});
 });
 
+// TODO: adattare la funzione all'uso 
+app.use("/private", authenticateToken, express.static("private"));
+
+app.post("/api/logout", authenticateToken, (req, res) => {
+    res.clearCookie("token");
+    res.json({
+        success: true,
+        message: "Saluti e baci (Logged out succesfully)"
+    });
+});
+
 app.get("/get-new-browse/", async (req, res) => {
     const currentPage = Number(req.query.currentPage ?? 0);
     const numOfElementsPerPage = Number(req.query.numOfElementsPerPage ?? 10);
@@ -413,3 +424,23 @@ app.use((req, res) => {
 app.listen(port, () => {
     console.log("Listening, always...");
 });
+
+// Methods that we may very well need
+
+
+// TODO: testare il metodo e adattarlo alle necessità
+
+function authenticateToken(req, res, next) {
+const token = req.cookies.token;
+if (!token) {
+return res.redirect(302, "/index.html");
+}
+try {
+const payload = jwt.verify(token, process.env.JWT_SECRET);
+req.user = payload;
+next();
+}
+catch (err) {
+return res.redirect(302, "/index.html");
+}
+}
