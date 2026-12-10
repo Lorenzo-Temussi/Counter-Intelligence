@@ -66,7 +66,7 @@ async function updateUserPage() {
 async function postNewElement(windowId, elementLink) {
     
     
-    const username = document.getElementById("username").textContent.trim();
+    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
 
     const response = await fetch("/placeholder/add-element/", {
@@ -103,7 +103,7 @@ async function postNewElement(windowId, elementLink) {
 async function postNewWindow(windowName) {
     
     const workspaceId = getWsId();
-    const username = document.getElementById("username").textContent.trim();
+    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
 
     const response = await fetch("/placeholder/add-window/", {
@@ -133,7 +133,7 @@ async function postNewWindow(windowName) {
 
 async function postNewWorkspace(workspaceName) {
     workspaceName = workspaceName.trim();
-    const username = document.getElementById("username").textContent.trim();
+    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
     if (!workspaceName) {
         throw new Error("Workspace name cannot be empty.");
@@ -168,11 +168,13 @@ async function postNewWorkspace(workspaceName) {
 
 async function HTTPDeleteCall(typeOfElement, JSONElement) {
    let response, result;
+   const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
          
    response = await fetch(`/placeholder/remove-${typeOfElement}/`, {
          method: "DELETE",
          headers: { "Content-Type": "application/json"},
-         body: JSONElement
+         body: JSONElement,
+         username: username
     });
 
     if (!response.ok) {
