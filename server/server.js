@@ -3,6 +3,9 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const app = express();
 const jwt = require("jsonwebtoken");
+var cookieParser = require('cookie-parser');
+
+
 const port = 3000;
 
 // pool init
@@ -21,6 +24,7 @@ const pool = mysql.createPool({
 // This line tells Express to serve static files from a folder named 'public'
 app.use(express.static('public'));
 app.use(express.json());
+app.use(cookieParser());
 
 app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
@@ -232,7 +236,7 @@ app.post("/placeholder/add-window/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-element/", async (req, res) => {
+app.post("/placeholder/add-element/", authenticateToken, async (req, res) => {
     const { workspaceId, elementLink, windowId, username } = req.body;
 
     let connection;
@@ -409,7 +413,7 @@ app.delete("/placeholder/remove-workspace/", async(req, res) => {
 
     } catch (err) {
         console.error("Error in query execution (workspace DELETE):", err);
-        return res.status(500).json({ success: false, message: "Database query failed (workspace DELTE)" });
+        return res.status(500).json({ success: false, message: "Database query failed (workspace DELETE)" });
     }
     console.log("Workspace deleted successfully:", {workspaceName, username});
     return res.status(201).json({received: { workspaceName, username}}); 
@@ -430,17 +434,23 @@ app.listen(port, () => {
 
 // TODO: testare il metodo e adattarlo alle necessità
 
-function authenticateToken(req, res, next) {
-const token = req.cookies.token;
-if (!token) {
-return res.redirect(302, "/index.html");
-}
-try {
-const payload = jwt.verify(token, process.env.JWT_SECRET);
-req.user = payload;
-next();
-}
-catch (err) {
-return res.redirect(302, "/index.html");
-}
+async function authenticateToken(req, res, next) {
+    console.log("called authTok");
+    const token = req.cookies.token;
+    const userId = req.body;
+    const [rows] = await pool.execute(
+            `SELECT id FROM ci_users WHERE user_slug = ?`,
+            [req.body.username]
+        );
+    if (!token) {
+        return res.redirect(302, "/index.html");
+    }
+    try {
+        const payload = jwt.verify(token, process.env.JWT_SECRET);
+        console.log("Ho confrontato i valori: ", payload.userId, " e ", rows[0]);
+    next();
+    }
+    catch (err) {
+        return res.redirect(302, "/index.html");
+    }
 }
