@@ -1,4 +1,5 @@
 let userPageData;
+let pageMode = "work" // can be "work", "delete", "visibility", "edit". Anything else is deafulted to work.
 
 window.addEventListener("load", async function() {
 
@@ -30,6 +31,18 @@ window.addEventListener("load", async function() {
 
     const username = this.document.querySelector("#username");
     username.textContent = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+
+    const operationsButton = this.document.querySelector("#operations-button");
+    operationsButton.addEventListener("click", clickOperations);
+
+    const browseNewButton = this.document.querySelector("#browse-new-button");
+    browseNewButton.addEventListener("click", clickBrowseNew);    
+
+    const friendsButton = this.document.querySelector("#friends-button");
+    friendsButton.addEventListener("click", clickFriends);
+
+    const settingsButton = this.document.querySelector("#settings-button");
+    settingsButton.addEventListener("click", clickSettings);
 
     // Update the user space
 
@@ -114,4 +127,96 @@ function renderWorkspace() {
                 const newElement = addElement(window.id, el.link, null, null);
             });
         });
+}
+
+// Button Suite
+
+// ---- Operation Button ----- 
+function clickOperations() {
+    if (pageMode == "edit") {
+        deleteMode();
+    } else {
+        editMode();
+    }
+}
+
+// WORK MODE
+
+function workMode() {
+    pageMode = "work";
+    
+    const deleteDivs = document.querySelectorAll(".delete-mode");
+    deleteDivs.forEach(elem => elem.classList.add("hidden"));
+
+    const editDivs = document.querySelectorAll(".edit-mode");
+    editDivs.forEach(elem => elem.classList.add("hidden"));
+
+    const visibilityDivs = document.querySelectorAll(".visibility-mode");
+    visibilityDivs.forEach(elem => elem.classList.add("hidden"));
+}
+
+// DELETE MODE
+
+function deleteMode() {
+    pageMode = "delete";
+
+    const editDivs = document.querySelectorAll(".edit-mode");
+    editDivs.forEach(elem => elem.classList.add("hidden"));
+
+
+    const deleteDivs = document.querySelectorAll(".delete-mode");
+    deleteDivs.forEach(elem => elem.classList.remove("hidden"));
+
+    const visibilityDivs = document.querySelectorAll(".visibility-mode");
+    visibilityDivs.forEach(elem => elem.classList.add("hidden"));
+
+}
+
+// VISIBILITY MODE
+
+function visibilityMode() {
+    pageMode = "visibility";
+    
+    const editDivs = document.querySelectorAll(".edit-mode");
+    editDivs.forEach(elem => elem.classList.add("hidden"));
+
+    const deleteDivs = document.querySelectorAll(".delete-mode");
+    deleteDivs.forEach(elem => elem.classList.add("hidden"));
+
+    const visibilityDivs = document.querySelectorAll(".visibility-mode");
+    visibilityDivs.forEach(elem => elem.classList.remove("hidden"));
+
+}
+
+// EDIT MODE
+
+function editMode() {
+    pageMode = "edit";
+
+    const editDivs = document.querySelectorAll(".edit-mode");
+    editDivs.forEach(elem => elem.classList.remove("hidden"));
+
+    const deleteDivs = document.querySelectorAll(".delete-mode");
+    deleteDivs.forEach(elem => elem.classList.add("hidden"));
+
+    const visibilityDivs = document.querySelectorAll(".visibility-mode");
+    visibilityDivs.forEach(elem => elem.classList.add("hidden"));
+}
+
+// ---- Browse New Button ----- 
+
+function clickBrowseNew() {
+
+}
+
+// ---- Friends Button ----
+
+function clickFriends() {
+
+}
+
+// ---- Settings Button ----
+
+function clickSettings() {
+
 }

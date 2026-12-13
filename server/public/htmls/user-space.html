@@ -59,9 +59,11 @@
         
         <div id="sidebar" class="sidebar-compact">
             <div class="workspace-list"></div>
-            <div class="add-workspace">
+            <div class="edit-mode">
+                <div class="add-workspace">
                     <button>+</button>
                 </div>
+            </div>
         </div>
 
         <!--The fixed button suite-->
@@ -72,35 +74,28 @@
                 </button>
             </div>
             <div>
-                <button onclick="location.href = '/browse-new';">
+                <button onclick="location.href = '/browse-new';" id="browse-new-button">
                     <i class="fa fa-database fa-3x"></i>
                 </button>
             </div>
             <div>
-                <button>
+                <button id="friends-button">
                     <i class="fa fa-users fa-3x"></i>
                 </button>
             </div>
             <div>
-                <button>
+                <button id="settings-button">
                     <i class="fa fa-cogs fa-3x"></i>
                 </button>
             </div>
         </div>
 
         <div id="content">
-            <div class="window" id="w1">
-                <div class="window-name">Games</div>
-                <div class="window-content">
-                    <div class="window-elements">
-                    </div>
-                    <div class="add-elem">
-                        <button class="add-button">+</button>
-                    </div>
+            
+            <div class="edit-mode last-window-child">
+                <div class="add-window">
+                    <button class="add-window-button">+</button>
                 </div>
-            </div>
-            <div class="add-window">
-                <button class="add-window-button">+</button>
             </div>
         </div>
     </div>

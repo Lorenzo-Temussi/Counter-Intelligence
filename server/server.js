@@ -236,7 +236,7 @@ app.post("/placeholder/add-window/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-element/", authenticateToken, async (req, res) => {
+app.post("/placeholder/add-element/", async (req, res) => {
     const { workspaceId, elementLink, windowId, username } = req.body;
 
     let connection;

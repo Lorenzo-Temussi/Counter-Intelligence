@@ -335,6 +335,12 @@ i {
   overflow: hidden;
 }
 
+.window {
+  min-height: 0em;
+  max-height: 22em;
+  height: fit-content;
+}
+
 .window-header {
   display: flex;
   flex-direction: row;
@@ -363,7 +369,10 @@ i {
   width: 100%;
   display: flex;
   flex-direction: column;
+
+  overflow-y: scroll;
 }
+
 
 .window-element {
   padding: 0.5em;

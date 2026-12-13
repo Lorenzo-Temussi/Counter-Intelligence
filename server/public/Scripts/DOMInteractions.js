@@ -88,7 +88,7 @@ function addElement(windowId, link, name, imageUrl) {
     const newElementInner = `
                 <img class="elem-icon" src="${imageUrl || faviconUrl.href}">   
                 <a class="elem-link" href="${link}" target="_blank">${name || link}</a>
-                <button class="delete-button">x</button>
+                <button class="delete-button delete-mode">x</button>
             `;
     const newElement = document.createElement("div");
     newElement.classList.add("window-element");
@@ -112,22 +112,24 @@ function addWindow(windowName) {
             <div class="window-content">
                 <div class="window-elements">
                 </div>
-                <div class="add-elem">
-                    <button class="add-button">+</button>
+                <div class="edit-mode last-element-child">
+                    <div class="add-elem">
+                        <button class="add-button edit-mode">+</button>
+                    </div>
                 </div>
             </div>`;
 
     const newWindow = document.createElement("div");
     newWindow.classList.add("window");
     newWindow.innerHTML = newWindowInner;
-    const addWindowDiv = Array.from(document.getElementsByClassName("add-window"))[0];
+    const addWindowDiv = Array.from(document.getElementsByClassName("edit-mode last-window-child"))[0];
     document.getElementById("content").insertBefore(newWindow, addWindowDiv);
     newWindow.getElementsByClassName("add-button")[0]
         .addEventListener("click", inputNewElement);
 
     
     const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
+    deleteButton.classList.add("delete-button",  "delete-mode");
     deleteButton.type = "button";
     deleteButton.textContent = "x";
     deleteButton.addEventListener("click", deleteWindow);
@@ -142,6 +144,9 @@ function createWorkspace(name) {
                     <div class="workspace-details">
                         <img src="/Pictures/liz-holmes.jpg" class="account-image">
                         <p class="workspace-name"></p>
+                    </div>
+                    <div class="delete-mode">
+                        <button class="delete-button" type="button">x</button>
                     </div>`;
     const newWorkspace = document.createElement("div");                
     const workspaceList = Array.from(document.getElementsByClassName("workspace-list"))[0];
@@ -152,12 +157,8 @@ function createWorkspace(name) {
     newWorkspace.addEventListener("click", selectWorkspace);
     newWorkspace.classList.add("workspace-element", "background");
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.type = "button";
-    deleteButton.textContent = "x";
+    const deleteButton = newWorkspace.querySelector(".delete-button");
     deleteButton.addEventListener("click", deleteWorkspace);
-    newWorkspace.appendChild(deleteButton);
 
     return newWorkspace;
 }
