@@ -169,14 +169,36 @@ async function postNewWorkspace(workspaceName) {
 async function HTTPDeleteCall(typeOfElement, JSONElement) {
    let response, result;
    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
-   const {windowName, workspaceId} = JSON.parse(JSONElement);
-   console.log(windowName, workspaceId);
-   console.log(JSONElement);
-   const body = JSON.stringify({
-      windowName: windowName, 
-      workspaceId: workspaceId, 
-      username: username
+
+   let body;
+
+   if (typeOfElement == "window") {
+    const {windowName, workspaceId} = JSON.parse(JSONElement);
+    console.log(windowName, workspaceId);
+    console.log(JSONElement);
+    body = JSON.stringify({
+        windowName: windowName, 
+        workspaceId: workspaceId, 
+        username: username
    });
+   } else if (typeOfElement == "element"){
+    const {elementLink, windowName, workspaceId} = JSON.parse(JSONElement);
+    body = JSON.stringify({
+        elementLink: elementLink,
+        windowName: windowName, 
+        workspaceId: workspaceId, 
+        username: username
+   });
+   } else if (typeOfElement == "workspace") {
+    const {workspaceName, username} = JSON.parse(JSONElement);
+    body = JSON.stringify({
+        workspaceName: workspaceName,
+        username: username
+    });
+   } else {
+    return -1;
+   }
+   
 
    console.log(body);
          
@@ -187,15 +209,14 @@ async function HTTPDeleteCall(typeOfElement, JSONElement) {
     });
 
     if (!response.ok) {
-        throw new Error(`.${typeOfElement} DELETE method failed.`);
+        console.log(`.${typeOfElement} DELETE method failed.`);
+        return -1;
     }
 
     result = await response.json();
-    console.log(`I'm sending a ${typeOfElement} object: \n`, result);
-
-    if (typeOfElement === "workspace") {
-     // TODO
-    }
+    console.log(result);
+    console.log(`Deletion of a ${typeOfElement} object: \n`, result);
+    return 0;   
 }
 
 async function tryLogin(event) {

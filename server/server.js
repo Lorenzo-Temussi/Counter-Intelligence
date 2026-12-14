@@ -327,7 +327,7 @@ app.post("/placeholder/add-workspace/", async (req, res) => {
     }
 });
 
-app.delete("/placeholder/remove-element/", async (req, res) => {
+app.delete("/placeholder/remove-element/", authenticateToken, async (req, res) => {
     const {elementLink, windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {elementLink, windowName, workspaceId});
     
@@ -362,7 +362,6 @@ app.delete("/placeholder/remove-window/", authenticateToken, async (req, res) =>
     console.log("Received DELETE request with data:", {windowName, workspaceId});
 
     try {
-        
         const [operation] = await pool.execute(
             `DELETE FROM ci_windows
             WHERE slug = ? AND workspace_id = ?`,
@@ -384,7 +383,7 @@ app.delete("/placeholder/remove-window/", authenticateToken, async (req, res) =>
     // Return detailed analysis
 });
 
-app.delete("/placeholder/remove-workspace/", async(req, res) => {
+app.delete("/placeholder/remove-workspace/", authenticateToken, async(req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received DELETE request with data:", {workspaceName, username});
     
@@ -439,6 +438,7 @@ async function authenticateToken(req, res, next) {
     console.log("called authTok");
     const token = req.cookies.token;
     if (!token) {
+        console.log("No token");
         warnNotAuthorized();
         return res.redirect(401, "/browse-new.html");
     }
@@ -451,18 +451,19 @@ async function authenticateToken(req, res, next) {
             `SELECT id FROM ci_users WHERE user_slug = ?`,
             [username]
         );
-    if (!token) {
-        return res.redirect(302, "/index.html");
-    }
+    
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
-        if (payload.userId != rows[0]) {
+        console.log("Confronto i valori: ", payload.userId, " e ", rows[0].id);
+        if (payload.userId != rows[0].id) {
+            warnNotAuthorized();
             return res.redirect(302, "/index.html");
         }
-        console.log("Ho confrontato i valori: ", payload.userId, " e ", rows[0]);
-    next();
+        console.log("Authorized");
+        next();
     }
     catch (err) {
+        warnNotAuthorized
         return res.redirect(302, "/index.html");
     }
 

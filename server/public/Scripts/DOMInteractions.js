@@ -26,8 +26,8 @@ function inputNewElement() {
     dialog.classList.remove("hidden");
     dialog.showModal();
 
-    form.addEventListener("submit", handleFormSubmit);
-    cancelButton.addEventListener("click", () => dialog.close());
+    form.onsubmit = handleFormSubmit;
+    cancelButton.onclick = () => dialog.close();
 
     // parse content
 
@@ -88,7 +88,7 @@ function addElement(windowId, link, name, imageUrl) {
     const newElementInner = `
                 <img class="elem-icon" src="${imageUrl || faviconUrl.href}">   
                 <a class="elem-link" href="${link}" target="_blank">${name || link}</a>
-                <button class="delete-button delete-mode">x</button>
+                <button class="delete-button delete-mode hidden">x</button>
             `;
     const newElement = document.createElement("div");
     newElement.classList.add("window-element");
@@ -129,7 +129,7 @@ function addWindow(windowName) {
 
     
     const deleteButton = document.createElement("button");
-    deleteButton.classList.add("delete-button",  "delete-mode");
+    deleteButton.classList.add("delete-button",  "delete-mode", "hidden");
     deleteButton.type = "button";
     deleteButton.textContent = "x";
     deleteButton.addEventListener("click", deleteWindow);
@@ -169,7 +169,7 @@ function createWorkspace(name) {
 
 //
 
-function deleteElement() {
+async function deleteElement() {
    const elemToDelete = this.parentElement;
    const JSONElement = JSON.stringify({
       elementLink: elemToDelete.querySelector(".elem-link").textContent.trim(),
@@ -177,12 +177,14 @@ function deleteElement() {
       workspaceId: getWsId()
    });
 
-   HTTPDeleteCall("element", JSONElement);   
+   if (await HTTPDeleteCall("element", JSONElement) != 0) {
+    return;
+   };
 
    elemToDelete.remove();
 }
 
-function deleteWindow() {
+async function deleteWindow() {
    let elemToDelete = this;
    while (!elemToDelete.classList.contains("window")) {
       elemToDelete = elemToDelete.parentElement;
@@ -191,21 +193,27 @@ function deleteWindow() {
       windowName: elemToDelete.querySelector(".window-name").textContent.trim(),
       workspaceId: getWsId()
    });
-   HTTPDeleteCall("window", JSONElement);
+   if (await HTTPDeleteCall("window", JSONElement) != 0) {
+    return;
+   }
    elemToDelete.remove();
    return elemToDelete;
 }
 
-function deleteWorkspace(event) {
+async function deleteWorkspace(event) {
    event.stopPropagation();
-   const elemToDelete = this.parentElement;
+   const elemToDelete = this.parentElement.parentElement;
+   console.log(elemToDelete);
    const fallbackWorkspace = elemToDelete.previousElementSibling || elemToDelete.nextElementSibling;
    const wasSelected = elemToDelete.classList.contains("selected");
    const JSONElement = JSON.stringify({
       workspaceName: elemToDelete.querySelector(".workspace-name").textContent.trim(),
       username: document.getElementById("username").textContent.trim()
    });
-   HTTPDeleteCall("workspace", JSONElement);
+   
+   if (await HTTPDeleteCall("workspace", JSONElement) != 0) {
+    return;
+   };
 
    if (wasSelected) fallbackWorkspace?.click();
    elemToDelete.remove();
