@@ -68,25 +68,47 @@
 
         <!--The fixed button suite-->
         <div class="button-suite-container">
-            <div>
-                <button id="operations-button">
-                    <i class="fa fa-chevron-left fa-3x"></i>
-                </button>
+            <div class="button-suite">
+                <div class="require-auth">
+                    <button id="operations-button">
+                        <i class="fa fa-chevron-left fa-3x operation-menu-closed"></i>
+                    </button>
+                </div>
+                <div>
+                    <button onclick="location.href = '/browse-new';" id="browse-new-button">
+                        <i class="fa fa-database fa-3x"></i>
+                    </button>
+                </div>
+                <div class="require-auth">
+                    <button id="friends-button">
+                        <i class="fa fa-users fa-3x"></i>
+                    </button>
+                </div>
+                <div class="require-auth">
+                    <button id="settings-button">
+                        <i class="fa fa-cogs fa-3x"></i>
+                    </button>
+                </div>
             </div>
-            <div>
-                <button onclick="location.href = '/browse-new';" id="browse-new-button">
-                    <i class="fa fa-database fa-3x"></i>
-                </button>
-            </div>
-            <div>
-                <button id="friends-button">
-                    <i class="fa fa-users fa-3x"></i>
-                </button>
-            </div>
-            <div>
-                <button id="settings-button">
-                    <i class="fa fa-cogs fa-3x"></i>
-                </button>
+        </div>
+
+        <div class="operations-suite-container require-auth">
+            <div class="operations-suite">
+                <div>
+                    <button id="edit-button">
+                        <i class="fa fa-pencil fa-3x"></i>
+                    </button>
+                </div>
+                <div>
+                    <button id="delete-button">
+                        <i class="fa fa-trash fa-3x"></i>
+                    </button>
+                </div>
+                <div>
+                    <button id="visibility-button">
+                        <i class="fa fa-eye fa-3x"></i>
+                    </button>
+                </div>
             </div>
         </div>
 

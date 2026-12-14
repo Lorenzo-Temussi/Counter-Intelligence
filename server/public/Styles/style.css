@@ -6,6 +6,7 @@
   --colorC: #61b600;
   --colorD: #9b0c0c;
   --colorE: #e0baba;
+  --colorF: #4b5a2b;
 
   --gradientA: #e4e49b;
   --gradientB: #a8a26b;
@@ -110,6 +111,7 @@ body {
   height: 100%;
   border-right: 1px solid black;
   max-width: 20em;
+  background-color: var(--colorF);
 }
 
 .hidden {
@@ -212,13 +214,12 @@ body {
 
 /*#region Fixed button suite */
 
-.button-suite-container {
+.button-suite, .operations-suite {
   margin-top: 2em;
   display: flex;
   flex-direction: column;
   position: fixed;
-  left: 90%;
-  height: 60%;
+  
   
   width: 6em;
   justify-content: space-between;
@@ -244,15 +245,28 @@ body {
   }
 }
 
+.operations-suite {
+  left: 80%;
+  height: 42%;
+}
+
+.button-suite {
+  left: 90%;
+  height: 60%;
+}
+
 i {
   color: var(--colorB);
   margin: auto;
 }
 
-#operations-button {
-  i {
-    margin-right: 10%;
-  }
+
+.operation-menu-open {
+  margin-left: 10%;
+}
+
+.operation-menu-closed {
+  margin-right: 10%;
 }
 
 /*#endregion*/

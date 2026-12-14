@@ -1,5 +1,5 @@
 let userPageData;
-let pageMode = "work" // can be "work", "delete", "visibility", "edit". Anything else is deafulted to work.
+let pageMode = "work" // can be "work", "delete", "visibility", "edit". Anything else is defaulted to work.
 
 window.addEventListener("load", async function() {
 
@@ -32,6 +32,8 @@ window.addEventListener("load", async function() {
     const username = this.document.querySelector("#username");
     username.textContent = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
+    // Init button suite
+
     const operationsButton = this.document.querySelector("#operations-button");
     operationsButton.addEventListener("click", clickOperations);
 
@@ -44,9 +46,26 @@ window.addEventListener("load", async function() {
     const settingsButton = this.document.querySelector("#settings-button");
     settingsButton.addEventListener("click", clickSettings);
 
+    // Init operations suite
+
+    const editModeButton = this.document.querySelector("#edit-button");
+    editModeButton.addEventListener("click", clickEditMode);
+
+    const deleteModeButton = this.document.querySelector("#delete-button");
+    deleteModeButton.addEventListener("click", clickDeleteMode);    
+
+    const visibilityModeButton = this.document.querySelector("#visibility-button");
+    visibilityModeButton.addEventListener("click", clickVisibilityMode);
+
+    // Button-suite-visibility init
+
+    const operationsButtonSuite = this.document.querySelector(".operations-suite-container");
+    operationsButtonSuite.classList.add("hidden");
+
     // Update the user space
 
-    updateUserPage();
+    await (updateUserPage());
+    workMode();
 
 })
 
@@ -78,6 +97,19 @@ function selectWorkspace() {
     this.classList.remove("background");
 
     renderWorkspace();
+    switch(pageMode) {
+        case "edit":
+            editMode();
+            break;
+        case "delete": 
+            deleteMode();
+            break;
+        case "visibility":
+            visibilityMode();
+            break;
+        default:
+            workMode();
+    }
 }   
 
 function getWsId() {
@@ -133,10 +165,26 @@ function renderWorkspace() {
 
 // ---- Operation Button ----- 
 function clickOperations() {
-    if (pageMode == "edit") {
-        deleteMode();
+    const operationButtonsSuite = document.querySelector(".operations-suite-container");
+    operationButtonsSuite.classList.toggle("hidden");
+
+    const operationsIcon = document.getElementById("operations-button").getElementsByTagName("i")[0];
+
+    if (operationsIcon.classList.contains("fa-chevron-left")) {
+        operationsIcon.classList.toggle("fa-chevron-left");
+        operationsIcon.classList.toggle("fa-chevron-right");
+        operationsIcon.classList.add("operation-menu-open");
+        operationsIcon.classList.remove("operation-menu-closed");
+    } else if (operationsIcon.classList.contains("fa-chevron-right")) {
+        operationsIcon.classList.toggle("fa-chevron-left");
+        operationsIcon.classList.toggle("fa-chevron-right");
+        operationsIcon.classList.remove("operation-menu-open");
+        operationsIcon.classList.add("operation-menu-closed");
     } else {
-        editMode();
+        operationsIcon.classList = ("fa fa-3x fa-chevron-right");
+        operationsIcon.classList.add("operation-menu-open");
+        operationsIcon.classList.remove("operation-menu-closed");
+        workMode();
     }
 }
 
@@ -144,6 +192,7 @@ function clickOperations() {
 
 function workMode() {
     pageMode = "work";
+    console.log("Called workMode()");
     
     const deleteDivs = document.querySelectorAll(".delete-mode");
     deleteDivs.forEach(elem => elem.classList.add("hidden"));
@@ -157,8 +206,15 @@ function workMode() {
 
 // DELETE MODE
 
+function clickDeleteMode() {
+    deleteMode();
+    collapseButtons();
+}
+
 function deleteMode() {
+    
     pageMode = "delete";
+    console.log("Called deleteMode()");
 
     const editDivs = document.querySelectorAll(".edit-mode");
     editDivs.forEach(elem => elem.classList.add("hidden"));
@@ -169,14 +225,20 @@ function deleteMode() {
 
     const visibilityDivs = document.querySelectorAll(".visibility-mode");
     visibilityDivs.forEach(elem => elem.classList.add("hidden"));
-
 }
 
 // VISIBILITY MODE
 
+function clickVisibilityMode() {
+    visibilityMode();
+    collapseButtons();
+}
+
 function visibilityMode() {
-    pageMode = "visibility";
     
+    pageMode = "visibility";
+    console.log("Called visibilityMode()");
+
     const editDivs = document.querySelectorAll(".edit-mode");
     editDivs.forEach(elem => elem.classList.add("hidden"));
 
@@ -185,13 +247,19 @@ function visibilityMode() {
 
     const visibilityDivs = document.querySelectorAll(".visibility-mode");
     visibilityDivs.forEach(elem => elem.classList.remove("hidden"));
-
 }
 
 // EDIT MODE
 
+function clickEditMode() {
+    editMode();
+    collapseButtons();
+}
+
 function editMode() {
+    
     pageMode = "edit";
+    console.log("Called editMode()");
 
     const editDivs = document.querySelectorAll(".edit-mode");
     editDivs.forEach(elem => elem.classList.remove("hidden"));
@@ -201,6 +269,31 @@ function editMode() {
 
     const visibilityDivs = document.querySelectorAll(".visibility-mode");
     visibilityDivs.forEach(elem => elem.classList.add("hidden"));
+}
+
+function collapseButtons() {
+    const operationButtonsSuite = document.querySelector(".operations-suite-container");
+    operationButtonsSuite.classList.toggle("hidden");
+
+    const operationsIcon = document.getElementById("operations-button").getElementsByTagName("i")[0];
+    let temp;
+
+    switch(pageMode) {
+        case "delete":
+            temp = "fa fa-3x fa-trash"
+            break;
+        case "edit":
+            temp = "fa fa-3x fa-pencil"
+            break;
+        case "visibility":
+            temp = "fa fa-3x fa-eye";
+            break;
+        default:
+            temp = "fa fa-3x fa-chevron-left"
+            break;
+    }
+
+    operationsIcon.classList = temp;
 }
 
 // ---- Browse New Button ----- 
