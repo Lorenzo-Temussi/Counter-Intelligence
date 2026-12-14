@@ -169,12 +169,21 @@ async function postNewWorkspace(workspaceName) {
 async function HTTPDeleteCall(typeOfElement, JSONElement) {
    let response, result;
    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+   const {windowName, workspaceId} = JSON.parse(JSONElement);
+   console.log(windowName, workspaceId);
+   console.log(JSONElement);
+   const body = JSON.stringify({
+      windowName: windowName, 
+      workspaceId: workspaceId, 
+      username: username
+   });
+
+   console.log(body);
          
    response = await fetch(`/placeholder/remove-${typeOfElement}/`, {
          method: "DELETE",
          headers: { "Content-Type": "application/json"},
-         body: JSONElement,
-         username: username
+         body: body
     });
 
     if (!response.ok) {

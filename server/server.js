@@ -47,6 +47,7 @@ app.post("/api/login", async (req, res) => {
             maxAge: 3600000,
             sameSite: "Strict"
         });
+        res.sendFile(__dirname + '/public/htmls/browse-new.html');
         return res.json({
             success: true,
             message: "Login riuscito"
@@ -62,7 +63,7 @@ app.get('/', (req, res) => {
 });
 
 app.get('/browse-new', (req, res) => {
-    res.sendFile(__dirname + '/public/htmls/browseNew.html');
+    res.sendFile(__dirname + '/public/htmls/browse-new.html');
 });
 
 app.get(['/user-space', '/user-space/:username'], (req, res) => {
@@ -356,7 +357,7 @@ app.delete("/placeholder/remove-element/", async (req, res) => {
     }
 });
 
-app.delete("/placeholder/remove-window/", async (req, res) => {
+app.delete("/placeholder/remove-window/", authenticateToken, async (req, res) => {
     const {windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {windowName, workspaceId});
 
@@ -437,20 +438,36 @@ app.listen(port, () => {
 async function authenticateToken(req, res, next) {
     console.log("called authTok");
     const token = req.cookies.token;
-    const userId = req.body;
+    if (!token) {
+        warnNotAuthorized();
+        return res.redirect(401, "/browse-new.html");
+    }
+
+    
+    console.log(req.body);
+    const username = req.body.username;
+    
     const [rows] = await pool.execute(
             `SELECT id FROM ci_users WHERE user_slug = ?`,
-            [req.body.username]
+            [username]
         );
     if (!token) {
         return res.redirect(302, "/index.html");
     }
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
+        if (payload.userId != rows[0]) {
+            return res.redirect(302, "/index.html");
+        }
         console.log("Ho confrontato i valori: ", payload.userId, " e ", rows[0]);
     next();
     }
     catch (err) {
         return res.redirect(302, "/index.html");
     }
+
+    function warnNotAuthorized() {
+        console.log("Error: Not authorized");
+    }
 }
+
