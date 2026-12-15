@@ -196,7 +196,7 @@ app.get("/get-user-space/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-window/", async (req, res) => {
+app.post("/authorized/add-window/", authenticateToken,  async (req, res) => {
 
     const { windowName, workspaceId, username } = req.body;
     console.log("Received POST request with data:", { windowName, workspaceId, username });
@@ -237,7 +237,7 @@ app.post("/placeholder/add-window/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-element/", async (req, res) => {
+app.post("/authorized/add-element/", authenticateToken, async (req, res) => {
     const { workspaceId, elementLink, windowId, username } = req.body;
 
     let connection;
@@ -292,7 +292,7 @@ app.post("/placeholder/add-element/", async (req, res) => {
     }
 });
 
-app.post("/placeholder/add-workspace/", async (req, res) => {
+app.post("/authorized/add-workspace/", authenticateToken, async (req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received POST request with data:", {workspaceName, username});
 
@@ -327,7 +327,7 @@ app.post("/placeholder/add-workspace/", async (req, res) => {
     }
 });
 
-app.delete("/placeholder/remove-element/", authenticateToken, async (req, res) => {
+app.delete("/authorized/remove-element/", authenticateToken, async (req, res) => {
     const {elementLink, windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {elementLink, windowName, workspaceId});
     
@@ -357,7 +357,7 @@ app.delete("/placeholder/remove-element/", authenticateToken, async (req, res) =
     }
 });
 
-app.delete("/placeholder/remove-window/", authenticateToken, async (req, res) => {
+app.delete("/authorized/remove-window/", authenticateToken, async (req, res) => {
     const {windowName, workspaceId} = req.body;
     console.log("Received DELETE request with data:", {windowName, workspaceId});
 
@@ -383,7 +383,7 @@ app.delete("/placeholder/remove-window/", authenticateToken, async (req, res) =>
     // Return detailed analysis
 });
 
-app.delete("/placeholder/remove-workspace/", authenticateToken, async(req, res) => {
+app.delete("/authorized/remove-workspace/", authenticateToken, async(req, res) => {
     const {workspaceName, username} = req.body;
     console.log("Received DELETE request with data:", {workspaceName, username});
     
@@ -448,14 +448,15 @@ async function authenticateToken(req, res, next) {
     const username = req.body.username;
     
     const [rows] = await pool.execute(
-            `SELECT id FROM ci_users WHERE user_slug = ?`,
+            `SELECT id, privileges FROM ci_users WHERE user_slug = ?`,
             [username]
         );
     
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
         console.log("Confronto i valori: ", payload.userId, " e ", rows[0].id);
-        if (payload.userId != rows[0].id) {
+        console.log("Your privileges are: ", rows[0].privileges);
+        if (payload.userId != rows[0].id && rows[0].privileges == "default") {
             warnNotAuthorized();
             return res.redirect(302, "/index.html");
         }

@@ -69,7 +69,7 @@ async function postNewElement(windowId, elementLink) {
     const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
 
-    const response = await fetch("/placeholder/add-element/", {
+    const response = await fetch("/authorized/add-element/", {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
@@ -106,7 +106,7 @@ async function postNewWindow(windowName) {
     const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
 
 
-    const response = await fetch("/placeholder/add-window/", {
+    const response = await fetch("/authorized/add-window/", {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
@@ -139,7 +139,7 @@ async function postNewWorkspace(workspaceName) {
         throw new Error("Workspace name cannot be empty.");
     }
 
-    const response = await fetch("/placeholder/add-workspace/", {
+    const response = await fetch("/authorized/add-workspace/", {
         method: "POST",
         headers: { "Content-Type": "application/json"},
         body: JSON.stringify({
@@ -202,7 +202,7 @@ async function HTTPDeleteCall(typeOfElement, JSONElement) {
 
    console.log(body);
          
-   response = await fetch(`/placeholder/remove-${typeOfElement}/`, {
+   response = await fetch(`/authorized/remove-${typeOfElement}/`, {
          method: "DELETE",
          headers: { "Content-Type": "application/json"},
          body: body
