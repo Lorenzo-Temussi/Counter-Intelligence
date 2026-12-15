@@ -41,7 +41,7 @@ async function updateBrowsePage(currentPage, numOfElementsPerPage) {
 
 async function updateUserPage() {
 
-    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+    const username = getUsernameFromUrl();
 
     const params = new URLSearchParams ({
         username: username
@@ -66,7 +66,7 @@ async function updateUserPage() {
 async function postNewElement(windowId, elementLink) {
     
     
-    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+    const username = getUsernameFromUrl();
 
 
     const response = await fetch("/authorized/add-element/", {
@@ -103,7 +103,7 @@ async function postNewElement(windowId, elementLink) {
 async function postNewWindow(windowName) {
     
     const workspaceId = getWsId();
-    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+    const username = getUsernameFromUrl();
 
 
     const response = await fetch("/authorized/add-window/", {
@@ -133,7 +133,7 @@ async function postNewWindow(windowName) {
 
 async function postNewWorkspace(workspaceName) {
     workspaceName = workspaceName.trim();
-    const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+    const username = getUsernameFromUrl();
 
     if (!workspaceName) {
         throw new Error("Workspace name cannot be empty.");
@@ -168,7 +168,7 @@ async function postNewWorkspace(workspaceName) {
 
 async function HTTPDeleteCall(typeOfElement, JSONElement) {
    let response, result;
-   const username = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+   const username = getUsernameFromUrl();
 
    let body;
 
@@ -244,3 +244,40 @@ async function tryLogin(event) {
     console.log(`I have sent a login request: \n`, result);
 }
 
+async function tryLogOut(event) {
+    const username = document.querySelector(".user-slug").textContent;
+
+    const response = await fetch(`api/logout:${username}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ "username": user_slug,
+        }) 
+    });
+
+    if (!response.ok) {
+        throw new Error(`The logout attempt was unsuccessful.`);
+    }
+
+    const result = await response.json();
+    console.log(`I have sent a login request: \n`, result);
+}
+
+// PROFILE
+
+function tryOpenProfile() {
+    window.open(`/profile/${getUsernameFromUrl()}`, "_self");
+}
+
+async function updateProfilePage() {
+    console.log("called updateProfilePage");
+    const response = await fetch(`/api/update/profile/${getUsernameFromUrl()}`);
+
+    if (!response.ok) {
+        throw new Error(`The profile update attempt was unsuccessful.`);
+    }
+
+    const result = await response.json();
+    console.log(`I have sent a login request: \n`, result);
+
+    return result;
+}

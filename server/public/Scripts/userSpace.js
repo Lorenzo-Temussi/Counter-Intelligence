@@ -30,7 +30,8 @@ window.addEventListener("load", async function() {
     });
 
     const username = this.document.querySelector("#username");
-    username.textContent = window.location.pathname.match(/^\/user-space\/([^/]+)\/?$/)?.[1];
+    username.textContent = getUsernameFromUrl();
+    username.addEventListener("click", tryOpenProfile);
 
     // Init button suite
 
@@ -313,3 +314,4 @@ function clickFriends() {
 function clickSettings() {
 
 }
+

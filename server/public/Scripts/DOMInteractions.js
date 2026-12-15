@@ -220,3 +220,6 @@ async function deleteWorkspace(event) {
    return elemToDelete;
 }
 
+function getUsernameFromUrl() {
+    return window.location.pathname.match(/^\/(?:user-space|profile)\/([^/]+)\/?$/)?.[1];
+}

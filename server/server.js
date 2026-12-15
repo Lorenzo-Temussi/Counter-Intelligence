@@ -58,8 +58,43 @@ app.post("/api/login", async (req, res) => {
     }
 });
 
+app.post("/api/logout", authenticateToken, (req, res) => {
+    res.clearCookie("token");
+    res.json({
+        success: true,
+        message: "Saluti e baci (Logged out succesfully)"
+    });
+});
+
 app.get('/', (req, res) => {
     res.sendFile(__dirname + '/public/index.html');
+});
+
+app.get(`/profile/:username`, authenticateToken, (req, res) => {
+    console.log(`Go to ${req.params.username}'s profile`);
+    res.sendFile(__dirname + '/public/htmls/profile.html');
+});
+
+app.get(`/api/update/profile/:username`, authenticateToken, async (req,res) => {
+    const username = req.params.username;
+    console.log(`Update ${username}'s profile page`);
+
+    try {
+        const [rows] = await pool.execute(`
+            SELECT username, user_slug, email, privileges
+            FROM ci_users 
+            WHERE user_slug = ?
+            `, 
+            [username]
+        )
+
+        return res.status(200).json({ username: rows[0].username, slug: rows[0].user_slug, email: rows[0].email, privileges: rows[0].privileges})
+
+    } catch (err) {
+        console.error("Error in query execution (get profile):", err);
+        return res.status(500).json({ success: false, message: "Database query failed (get profile information)" });
+    }
+
 });
 
 app.get('/browse-new', (req, res) => {
@@ -76,16 +111,6 @@ app.get('/send-JSON', (req,res) => {
     res.json({message: "Here's little JSON!"});
 });
 
-// TODO: adattare la funzione all'uso 
-app.use("/private", authenticateToken, express.static("private"));
-
-app.post("/api/logout", authenticateToken, (req, res) => {
-    res.clearCookie("token");
-    res.json({
-        success: true,
-        message: "Saluti e baci (Logged out succesfully)"
-    });
-});
 
 app.get("/get-new-browse/", async (req, res) => {
     const currentPage = Number(req.query.currentPage ?? 0);
@@ -442,10 +467,15 @@ async function authenticateToken(req, res, next) {
         warnNotAuthorized();
         return res.redirect(401, "/browse-new.html");
     }
-
-    
+    let username;
     console.log(req.body);
-    const username = req.body.username;
+    if (req.body) {
+        username = req.body.username;
+    } else {
+        username = req.params.username;
+    }
+    
+    console.log(username, " requested authentication.");
     
     const [rows] = await pool.execute(
             `SELECT id, privileges FROM ci_users WHERE user_slug = ?`,
