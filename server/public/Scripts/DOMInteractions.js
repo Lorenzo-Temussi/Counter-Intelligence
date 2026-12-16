@@ -145,6 +145,12 @@ function createWorkspace(name) {
                         <img src="/Pictures/liz-holmes.jpg" class="account-image">
                         <p class="workspace-name"></p>
                     </div>
+                    <div class="visibility-mode">
+                        <div class="visibility-box">
+                            <i class="is-public fa fa-3x fa-eye"></i>
+                            <i class="is-private fa fa-3x fa-eye-slash"></i>
+                        </div>
+                    </div>
                     <div class="delete-mode">
                         <button class="delete-button" type="button">x</button>
                     </div>`;
@@ -222,4 +228,9 @@ async function deleteWorkspace(event) {
 
 function getUsernameFromUrl() {
     return window.location.pathname.match(/^\/(?:user-space|profile)\/([^/]+)\/?$/)?.[1];
+}
+
+function switchVisibility(event) {
+    event.stopPropagation();
+    console.log("switch visibility called");
 }

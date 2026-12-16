@@ -64,6 +64,9 @@ window.addEventListener("load", async function() {
     const operationsButtonSuite = this.document.querySelector(".operations-suite-container");
     operationsButtonSuite.classList.add("hidden");
 
+    const visibilityButtons = document.querySelectorAll(".visibility-box");
+    visibilityButtons.forEach(but => but.addEventListener("click", switchVisibility));
+
     // Update the user space
 
     await (updateUserPage());
@@ -133,6 +136,7 @@ function renderUserPage(fetchedJSON) {
     newWorkspaces.forEach(el => {
         const temp = createWorkspace(el.title);
         temp.id = el.id;
+        temp.classList.add(el.ws_status == 'public' ? "public-ws" : "private-ws");
     });
 
     const firstWorkspace = document.querySelector(".workspace-element");
@@ -255,6 +259,19 @@ function visibilityMode() {
 
     const visibilityDivs = document.querySelectorAll(".visibility-mode");
     visibilityDivs.forEach(elem => elem.classList.remove("hidden"));
+
+    const workspaces = document.querySelectorAll(".workspace-element");
+    workspaces.forEach(ws => {
+        if (ws.classList.contains("public-ws")) {
+            ws.querySelector(".is-public").classList.remove("hidden");
+            ws.querySelector(".is-private").classList.add("hidden");
+        } else {
+            ws.querySelector(".is-public").classList.add("hidden");
+            ws.querySelector(".is-private").classList.remove("hidden");
+        }
+    })
+
+    
 }
 
 // EDIT MODE

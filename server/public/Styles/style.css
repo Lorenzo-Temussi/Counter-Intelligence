@@ -156,6 +156,7 @@ body {
   p {
     margin-left: 1em;
     overflow: hidden;
+    color: var(--colorC);
   }
 
   .delete-button {
@@ -187,7 +188,7 @@ body {
 
 .workspace-element.background {
   border: none;
-  background-color: var(--colorC);
+  background-color: var(--colorB);
 }
 
 .add-workspace {
@@ -707,3 +708,25 @@ i {
 }
 
 /*#endregion PROFILE */
+
+/*#region VISIBILITY EDITOR*/
+.visibility-box {
+  padding: 1em;
+  border: 1px solid black;
+
+  .is-public {
+    color: var(--colorC);
+    &:hover {
+      color: var(--colorF);
+    }
+  }
+
+  .is-private {
+    color: var(--colorF);
+    &:hover {
+      color: var(--colorC);
+    }
+  }
+}
+
+/*#endregion VISIBILITY EDITOR*/
