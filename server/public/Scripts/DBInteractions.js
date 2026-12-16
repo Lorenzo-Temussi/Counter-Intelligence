@@ -242,6 +242,7 @@ async function tryLogin(event) {
 
     const result = await response.json();
     console.log(`I have sent a login request: \n`, result);
+    window.open(`/user-space/${result.user_slug}`, "_self");
 }
 
 async function tryLogOut(event) {
@@ -280,4 +281,23 @@ async function updateProfilePage() {
     console.log(`I have sent a login request: \n`, result);
 
     return result;
+}
+
+async function tryLogOut() {
+    console.log("called tryLogOut()");
+    const user_slug = getUsernameFromUrl();
+    const response = await fetch(`/api/logout/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ "username": user_slug,
+        }) 
+    });
+
+    if (!response.ok) {
+        throw new Error(`The logout attempt was unsuccessful.`);
+    }
+
+    const result = await response.json();
+    console.log(`I have sent a logout request: \n`, result);
+    window.open(`/`, "_self");
 }

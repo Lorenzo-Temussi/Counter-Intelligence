@@ -28,7 +28,7 @@ app.use(cookieParser());
 
 app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
-    const query = "SELECT id, username FROM ci_users WHERE email = ? AND pw_hash = ?";
+    const query = "SELECT id, username, user_slug FROM ci_users WHERE email = ? AND pw_hash = ?";
     const jwtSecret = process.env.JWT_SECRET;
     try {
         const [righe, colonne] = await pool.execute(query, [email, password]);
@@ -50,7 +50,8 @@ app.post("/api/login", async (req, res) => {
         res.sendFile(__dirname + '/public/htmls/browse-new.html');
         return res.json({
             success: true,
-            message: "Login riuscito"
+            message: "Login riuscito",
+            user_slug: user.user_slug
         });
     } catch (err) {
         console.error("Error in query execution (login o algo):", err);
@@ -59,6 +60,7 @@ app.post("/api/login", async (req, res) => {
 });
 
 app.post("/api/logout", authenticateToken, (req, res) => {
+    console.log("Time to log out");
     res.clearCookie("token");
     res.json({
         success: true,
