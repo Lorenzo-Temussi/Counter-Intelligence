@@ -120,6 +120,17 @@ app.get("/get-new-browse/", async (req, res) => {
     const numOfElementsPerPage = Number(req.query.numOfElementsPerPage ?? 10);
     const offset = currentPage * numOfElementsPerPage;
 
+    let selector;
+    if(!req.cookies || !req.cookies.token || !req.cookies.token.username) {
+        selector = `WHERE (ws.status = 'public')
+        `} else {
+        let username = req.cookies.token.username;
+        const isAuthorized = await userHasAuthToken(req, username);
+        selector = (isAuthorized && username != "") ? "" : `WHERE (ws.status = 'public') || us.user_slug = ${username}`;
+        }
+    
+    
+
     if (
         !Number.isSafeInteger(currentPage) || currentPage < 0 ||
         !Number.isSafeInteger(numOfElementsPerPage) ||
@@ -134,7 +145,7 @@ app.get("/get-new-browse/", async (req, res) => {
             `SELECT us.user_slug, ws.title 
             FROM ci_workspaces AS ws
             JOIN ci_users AS us
-            ON us.id = ws.user_id
+            ON us.id = ws.user_id ${selector}
             ORDER BY ws.user_id ASC, ws.id ASC
             LIMIT ? OFFSET ?
             `,
@@ -349,8 +360,8 @@ app.post("/authorized/add-workspace/", authenticateToken, async (req, res) => {
 
         const title = workspaceName.trim();
         const [insert] = await pool.execute(
-            `INSERT INTO ci_workspaces (slug, title, user_id)
-            VALUES (?, ?, ?)`,
+            `INSERT INTO ci_workspaces (slug, title, user_id, status)
+            VALUES (?, ?, ?, 'private')`,
             [title.toLowerCase(), title, getID[0].id]
         );
 
@@ -514,7 +525,7 @@ function warnNotAuthorized() {
 
 async function userHasAuthToken(req, username) {
     console.log("called checkAuth");
-    if(!req.cookies) {
+    if(!req.cookies || username == "") {
         return false;
     }
     const token = req.cookies.token;
