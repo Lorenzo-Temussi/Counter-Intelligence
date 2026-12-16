@@ -1,4 +1,5 @@
 let userPageData;
+let isYourPage;
 let pageMode = "work" // can be "work", "delete", "visibility", "edit". Anything else is defaulted to work.
 
 window.addEventListener("load", async function() {
@@ -66,6 +67,7 @@ window.addEventListener("load", async function() {
     // Update the user space
 
     await (updateUserPage());
+
     workMode();
 
 })
@@ -160,6 +162,11 @@ function renderWorkspace() {
                 const newElement = addElement(window.id, el.link, null, null);
             });
         });
+
+    const authFeatures = document.querySelectorAll(".require-auth");
+    if (userPageData.authorization.isAuthorized == false) {
+        authFeatures.forEach(el => el.classList.add("hidden"));
+    }
 }
 
 // Button Suite

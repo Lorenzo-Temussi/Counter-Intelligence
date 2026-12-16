@@ -27,6 +27,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.post("/api/login", async (req, res) => {
+    res.clearCookie("token");
     const { email, password } = req.body;
     const query = "SELECT id, username, user_slug FROM ci_users WHERE email = ? AND pw_hash = ?";
     const jwtSecret = process.env.JWT_SECRET;
@@ -155,19 +156,12 @@ app.get("/get-user-space/", async (req, res) => {
     // Check user_in_DB.true, if false or no workshops -> return error page.
 
     const username = req.query.username;
-    console.log(username);
+    const isAuthorized = await userHasAuthToken(req, username);
+    const selector = isAuthorized ? "" : "AND ws.status = 'public' "
+        
 
-    // Validate user_token: if yes -> show_all, if not -> show_public
-
-
-    /*
-            JOIN ci_windows AS wd 
-            ON wd.workspace_id = ws.id
-    */
-
-    try {
-        const [rows] = await pool.execute(
-            `SELECT us.id AS us_id, ws.title AS ws_title, ws.id AS ws_id, wd.title AS wd_title, wd.id AS wd_id, el.link AS el_link, el.id AS el_id
+    const queryContents = `SELECT us.id AS us_id, ws.title AS ws_title, ws.id AS ws_id, 
+        wd.title AS wd_title, wd.id AS wd_id, el.link AS el_link, el.id AS el_id, ws.status AS ws_status
             FROM ci_workspaces AS ws
             JOIN ci_users AS us
             ON us.id = ws.user_id
@@ -176,9 +170,15 @@ app.get("/get-user-space/", async (req, res) => {
             LEFT JOIN ci_elements AS el
             ON el.window_id = wd.id
             WHERE us.user_slug = ? AND
-            us.id = ws.user_id
+            us.id = ws.user_id ${selector}
             ORDER BY ws.id ASC
-            `,
+            `;
+    console.log(queryContents);
+    // Validate user_token: if yes -> show_all, if not -> show_public
+
+    try {
+        const [rows] = await pool.execute(
+            queryContents,
             [username.toLowerCase()]
         );
 
@@ -191,9 +191,12 @@ app.get("/get-user-space/", async (req, res) => {
             .map(row => ({
                 title: row.ws_title,
                 id: row.ws_id,
-                userId: row.us_id
+                userId: row.us_id,
+                ws_status: row.ws_status
             }))
     );
+
+    console.log(workspaces);
 
     const windows = uniqueById(
         rows
@@ -215,7 +218,11 @@ app.get("/get-user-space/", async (req, res) => {
             }))
     );
 
-    res.json({ workspaces, windows, elements });
+    const authorization = {
+        isAuthorized: isAuthorized
+    };
+
+    res.json({ workspaces, windows, elements, authorization });
 
     } catch (err) {
         console.error("Error in query execution:", err);
@@ -462,7 +469,7 @@ app.listen(port, () => {
 // TODO: testare il metodo e adattarlo alle necessità
 
 async function authenticateToken(req, res, next) {
-    console.log("called authTok");
+    console.log("called checkAuth");
     const token = req.cookies.token;
     if (!token) {
         console.log("No token");
@@ -499,9 +506,39 @@ async function authenticateToken(req, res, next) {
         warnNotAuthorized
         return res.redirect(302, "/index.html");
     }
+}
 
-    function warnNotAuthorized() {
+function warnNotAuthorized() {
         console.log("Error: Not authorized");
+    }
+
+async function userHasAuthToken(req, username) {
+    console.log("called checkAuth");
+    if(!req.cookies) {
+        return false;
+    }
+    const token = req.cookies.token;
+    if (!token) {
+        return false;
+    }
+    
+    console.log(username, " requested authentication.");
+    
+    const [rows] = await pool.execute(
+            `SELECT id, privileges FROM ci_users WHERE user_slug = ?`,
+            [username]
+        );
+    
+    try {
+        const payload = jwt.verify(token, process.env.JWT_SECRET);
+        if (payload.userId != rows[0].id && rows[0].privileges == "default") {
+            return false;
+        }
+        console.log("done!");
+        return true;
+    }
+    catch (err) {
+        return false;
     }
 }
 
